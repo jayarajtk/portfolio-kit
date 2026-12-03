@@ -13,6 +13,7 @@ export function CardsEditor({ section, onChange }: SectionEditorProps<'cards'>) 
     <ItemList
       items={section.items}
       itemName="Card"
+      maxItems={50}
       createItem={emptyItem}
       onChange={(items) => onChange({ ...section, items })}
       renderItem={(item, update) => (

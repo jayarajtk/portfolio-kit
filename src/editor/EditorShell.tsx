@@ -18,7 +18,16 @@ export function EditorShell({
   importer = readImportFile,
 }: EditorShellProps) {
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<NoticeMessage | null>(null);
+  const [notice, setNotice] = useState<NoticeMessage | null>(() =>
+    useEditorStore.getState().restoreFailed
+      ? {
+          kind: 'error',
+          lines: [
+            'Your saved work couldn’t be opened, so the editor started fresh. A copy was kept in this browser, so nothing was deleted.',
+          ],
+        }
+      : null,
+  );
   const fileInput = useRef<HTMLInputElement>(null);
   const fileInputId = useId();
 

@@ -10,6 +10,8 @@ interface TextFieldProps {
   placeholder?: string;
   error?: string;
   hideLabel?: boolean;
+  /** Defaults to the schema's limit for short text. */
+  maxLength?: number;
 }
 
 export function TextField({
@@ -21,6 +23,7 @@ export function TextField({
   placeholder,
   error,
   hideLabel,
+  maxLength = 200,
 }: TextFieldProps) {
   const id = useId();
   const errorId = `${id}-error`;
@@ -34,6 +37,7 @@ export function TextField({
         type={type}
         value={value}
         placeholder={placeholder}
+        maxLength={maxLength}
         onChange={(event) => onChange(event.target.value)}
         onBlur={onBlur}
         aria-invalid={error ? true : undefined}

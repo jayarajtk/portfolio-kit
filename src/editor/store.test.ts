@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { contentSchema } from '../content/schema';
 import { getTemplate } from '../templates/registry';
-import { createEditorStore, STORAGE_KEY } from './store';
+import { BACKUP_KEY, createEditorStore, STORAGE_KEY } from './store';
 
 beforeEach(() => {
   localStorage.clear();
@@ -96,5 +96,35 @@ describe('editor store', () => {
     );
     const store = createEditorStore();
     expect(store.getState().content).toEqual(getTemplate('developer').starterContent);
+  });
+
+  it('rejects an edit that would make the content invalid, so a reload keeps the work', () => {
+    const store = createEditorStore();
+    store.getState().setProfile({ name: 'My Real Name' });
+    store.getState().setProfile({ links: [{ label: 'Site', url: 'mysite' }] });
+    const section = store.getState().content.sections[0];
+    if (section?.type !== 'text') throw new Error('expected text section first');
+    store.getState().updateSection(section.id, { ...section, body: 'x'.repeat(10_001) });
+    expect(store.getState().content.profile.links).not.toContainEqual({
+      label: 'Site',
+      url: 'mysite',
+    });
+    const restored = createEditorStore();
+    expect(restored.getState().content.profile.name).toBe('My Real Name');
+    expect(restored.getState().restoreFailed).toBe(false);
+  });
+
+  it('backs up unreadable saved work instead of discarding it', () => {
+    const saved = JSON.stringify({
+      state: { content: { schemaVersion: 1, bogus: true } },
+      version: 0,
+    });
+    localStorage.setItem(STORAGE_KEY, saved);
+    const store = createEditorStore();
+    expect(store.getState().restoreFailed).toBe(true);
+    expect(localStorage.getItem(BACKUP_KEY)).toContain('bogus');
+    store.getState().setProfile({ name: 'New' });
+    createEditorStore();
+    expect(localStorage.getItem(BACKUP_KEY)).toContain('bogus');
   });
 });

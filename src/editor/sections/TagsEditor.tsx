@@ -7,6 +7,8 @@ export function TagsEditor({ section, onChange }: SectionEditorProps<'tags'>) {
       label={`${section.title} items, one per line`}
       items={section.items}
       rows={6}
+      maxItems={100}
+      maxLineLength={200}
       onChange={(items) => onChange({ ...section, items })}
     />
   );

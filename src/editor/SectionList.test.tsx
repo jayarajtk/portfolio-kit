@@ -43,4 +43,11 @@ describe('SectionList', () => {
     const updated = useEditorStore.getState().content.sections.find((s) => s.id === skills.id);
     expect(updated).toMatchObject({ items: ['Go', 'Rust'] });
   });
+
+  it('disables Add section once the 30-section limit is reached', async () => {
+    const { addSection } = useEditorStore.getState();
+    while (useEditorStore.getState().content.sections.length < 30) addSection('text');
+    render(<SectionList />);
+    expect(screen.getByRole('button', { name: 'Add section' })).toBeDisabled();
+  });
 });

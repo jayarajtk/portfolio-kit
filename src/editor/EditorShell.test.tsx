@@ -79,3 +79,12 @@ describe('EditorShell import', () => {
     expect(useEditorStore.getState().content.profile.name).toBe('Alex Rivera');
   });
 });
+
+describe('EditorShell restore notice', () => {
+  it('tells the person when saved work could not be read', () => {
+    useEditorStore.setState({ restoreFailed: true });
+    render(<EditorShell />);
+    expect(screen.getByRole('alert')).toHaveTextContent(/couldn.t be opened/i);
+    useEditorStore.setState({ restoreFailed: false });
+  });
+});

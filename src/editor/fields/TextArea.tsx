@@ -8,9 +8,19 @@ interface TextAreaProps {
   onBlur?: () => void;
   rows?: number;
   hint?: string;
+  /** Defaults to the schema's limit for long text. */
+  maxLength?: number;
 }
 
-export function TextArea({ label, value, onChange, onBlur, rows = 4, hint }: TextAreaProps) {
+export function TextArea({
+  label,
+  value,
+  onChange,
+  onBlur,
+  rows = 4,
+  hint,
+  maxLength = 10_000,
+}: TextAreaProps) {
   const id = useId();
   return (
     <div>
@@ -20,6 +30,7 @@ export function TextArea({ label, value, onChange, onBlur, rows = 4, hint }: Tex
       <textarea
         id={id}
         rows={rows}
+        maxLength={maxLength}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onBlur={onBlur}

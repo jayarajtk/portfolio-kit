@@ -7,6 +7,8 @@ import { useEditorStore } from '../store';
 import { buttonClass, iconButtonClass, inputClass } from '../ui';
 import { Panel } from './Panel';
 
+const MAX_SECTIONS = 30;
+
 const SECTION_TYPE_LABELS: Record<SectionType, string> = {
   text: 'Text (about, summary)',
   timeline: 'Timeline (experience, education)',
@@ -124,7 +126,12 @@ export function SectionList() {
             </option>
           ))}
         </select>
-        <button type="button" className={buttonClass} onClick={() => addSection(newType)}>
+        <button
+          type="button"
+          className={buttonClass}
+          disabled={sections.length >= MAX_SECTIONS}
+          onClick={() => addSection(newType)}
+        >
           <Plus aria-hidden="true" className="h-4 w-4" />
           Add section
         </button>

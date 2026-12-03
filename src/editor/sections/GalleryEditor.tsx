@@ -7,6 +7,8 @@ import { useAssetUrl } from '../fields/useAssetUrl';
 import { iconButtonClass } from '../ui';
 import type { SectionEditorProps } from './types';
 
+const MAX_PHOTOS = 60;
+
 function Thumb({ assetRef }: { assetRef: string }) {
   const url = useAssetUrl(assetRef);
   return url ? (
@@ -27,7 +29,7 @@ export function GalleryEditor({ section, onChange }: SectionEditorProps<'gallery
     setBusy(true);
     setError(undefined);
     const added: typeof items = [];
-    for (const file of files) {
+    for (const file of files.slice(0, Math.max(0, MAX_PHOTOS - items.length))) {
       try {
         added.push({ image: await addUpload(file, 'image'), caption: '' });
       } catch (caught) {
@@ -109,7 +111,7 @@ export function GalleryEditor({ section, onChange }: SectionEditorProps<'gallery
           multiple
           accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
           className="sr-only"
-          disabled={busy}
+          disabled={busy || items.length >= MAX_PHOTOS}
           onChange={(event) => {
             void addFiles(Array.from(event.target.files ?? []));
             event.target.value = '';

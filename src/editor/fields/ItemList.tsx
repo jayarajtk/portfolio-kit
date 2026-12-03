@@ -7,6 +7,7 @@ interface ItemListProps<T> {
   onChange: (items: T[]) => void;
   createItem: () => T;
   itemName: string;
+  maxItems: number;
   renderItem: (item: T, update: (item: T) => void, index: number) => ReactNode;
 }
 
@@ -16,6 +17,7 @@ export function ItemList<T>({
   onChange,
   createItem,
   itemName,
+  maxItems,
   renderItem,
 }: ItemListProps<T>) {
   const update = (index: number, item: T) =>
@@ -71,6 +73,7 @@ export function ItemList<T>({
       <button
         type="button"
         className={buttonClass}
+        disabled={items.length >= maxItems}
         onClick={() => onChange([...items, createItem()])}
       >
         <Plus aria-hidden="true" className="h-4 w-4" /> Add {itemName.toLowerCase()}

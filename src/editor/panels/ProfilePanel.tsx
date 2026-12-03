@@ -30,12 +30,14 @@ export function ProfilePanel() {
         <TextField
           label="Email"
           type="email"
+          maxLength={254}
           value={profile.email}
           onChange={(email) => setProfile({ email })}
         />
         <TextField
           label="Phone"
           type="tel"
+          maxLength={40}
           value={profile.phone}
           onChange={(phone) => setProfile({ phone })}
         />
@@ -57,6 +59,7 @@ export function ProfilePanel() {
         <ItemList
           items={profile.links}
           itemName="Link"
+          maxItems={20}
           createItem={emptyLink}
           onChange={(links) => setProfile({ links })}
           renderItem={(link, update) => (

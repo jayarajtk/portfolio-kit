@@ -1,17 +1,29 @@
 import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
+import { persist, type PersistStorage, type StorageValue } from 'zustand/middleware';
 import { parseContent } from '../content/migrate';
-import type { Content, Profile, Section, SectionType, TemplateId, Theme } from '../content/schema';
+import {
+  contentSchema,
+  type Content,
+  type Profile,
+  type Section,
+  type SectionType,
+  type TemplateId,
+  type Theme,
+} from '../content/schema';
 import { createEmptySection } from '../content/sections';
 import { getTemplate } from '../templates/registry';
 
 export const STORAGE_KEY = 'portfolio-kit:content:v1';
+/** Saved work the editor could not read is copied here instead of being thrown away. */
+export const BACKUP_KEY = 'portfolio-kit:content:unreadable-backup';
 
 export interface EditorState {
   content: Content;
   /** Editor-only: once the person picks their own colours, template switches keep them. */
   themeCustomized: boolean;
   lastSavedAt: number | null;
+  /** True when saved work existed but could not be read; a copy is kept under BACKUP_KEY. */
+  restoreFailed: boolean;
   setProfile(patch: Partial<Profile>): void;
   setTheme(patch: Partial<Theme>): void;
   switchTemplate(id: TemplateId): void;
@@ -25,6 +37,29 @@ export interface EditorState {
 }
 
 type Persisted = Pick<EditorState, 'content' | 'themeCustomized' | 'lastSavedAt'>;
+type Stored = Partial<Persisted> & { unreadable?: true };
+
+/**
+ * localStorage adapter that validates what it reads. Anything unreadable (broken JSON, content that
+ * fails the schema) is copied to BACKUP_KEY so it is never silently lost.
+ */
+const validatingStorage: PersistStorage<Stored> = {
+  getItem: (name) => {
+    const raw = localStorage.getItem(name);
+    if (raw === null) return null;
+    try {
+      const value = JSON.parse(raw) as StorageValue<Stored>;
+      const parsed = parseContent(value.state?.content);
+      if (parsed.ok) return { ...value, state: { ...value.state, content: parsed.content } };
+    } catch {
+      // Falls through to the backup below.
+    }
+    localStorage.setItem(BACKUP_KEY, raw);
+    return { state: { unreadable: true }, version: 0 };
+  },
+  setItem: (name, value) => localStorage.setItem(name, JSON.stringify(value)),
+  removeItem: (name) => localStorage.removeItem(name),
+};
 
 function initialContent(): Content {
   return structuredClone(getTemplate('developer').starterContent);
@@ -40,10 +75,19 @@ function moveItem<T>(items: readonly T[], from: number, to: number): T[] {
 export function createEditorStore() {
   return create<EditorState>()(
     persist(
-      (set) => {
-        /** Every edit goes through here so the "Saved" indicator stays truthful. */
-        const edit = (fn: (state: EditorState) => Partial<EditorState>) =>
-          set((state) => ({ ...fn(state), lastSavedAt: Date.now() }));
+      (set, get) => {
+        /**
+         * Every edit goes through here. Edits that would make the content schema-invalid are
+         * refused, so what gets saved can always be loaded again.
+         */
+        const edit = (fn: (state: EditorState) => Partial<EditorState>) => {
+          const next = fn(get());
+          if (next.content && !contentSchema.safeParse(next.content).success) {
+            console.warn('Ignored an edit that would make the portfolio content invalid.');
+            return;
+          }
+          set({ ...next, lastSavedAt: Date.now() });
+        };
         const editSections = (fn: (sections: Section[]) => Section[]) =>
           edit((s) => ({ content: { ...s.content, sections: fn(s.content.sections) } }));
 
@@ -51,6 +95,7 @@ export function createEditorStore() {
           content: initialContent(),
           themeCustomized: false,
           lastSavedAt: null,
+          restoreFailed: false,
           setProfile: (patch) =>
             edit((s) => ({
               content: { ...s.content, profile: { ...s.content.profile, ...patch } },
@@ -94,20 +139,18 @@ export function createEditorStore() {
       },
       {
         name: STORAGE_KEY,
-        storage: createJSONStorage(() => localStorage),
-        partialize: (state): Persisted => ({
+        storage: validatingStorage,
+        partialize: (state): Stored => ({
           content: state.content,
           themeCustomized: state.themeCustomized,
           lastSavedAt: state.lastSavedAt,
         }),
-        // Stored data is untrusted (older versions, manual edits): validate before using it.
         merge: (persisted, current) => {
-          const stored = (persisted ?? {}) as Partial<Persisted>;
-          const parsed = parseContent(stored.content);
-          if (!parsed.ok) return current;
+          const stored = (persisted ?? {}) as Stored;
+          if (stored.unreadable || !stored.content) return { ...current, restoreFailed: true };
           return {
             ...current,
-            content: parsed.content,
+            content: stored.content,
             themeCustomized: stored.themeCustomized === true,
             lastSavedAt: typeof stored.lastSavedAt === 'number' ? stored.lastSavedAt : null,
           };

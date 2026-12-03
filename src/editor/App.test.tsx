@@ -40,6 +40,26 @@ describe('App', () => {
     expect(useEditorStore.getState().content.theme.accent).toBe('#123456');
   });
 
+  it('keeps a half-typed link visible without saving it, then saves it once valid', async () => {
+    render(<App />);
+    const url = screen.getAllByLabelText('Link URL')[0];
+    if (!url) throw new Error('no link field');
+    const saved = () => useEditorStore.getState().content.profile.links[0]?.url;
+    await userEvent.clear(url);
+    await userEvent.type(url, 'mysite');
+    expect(url).toHaveValue('mysite');
+    expect(saved()).toBe('');
+    await userEvent.type(url, '.com');
+    await userEvent.tab();
+    expect(url).toHaveValue('https://mysite.com');
+    expect(saved()).toBe('https://mysite.com');
+  });
+
+  it('limits text lengths in the form to what can be saved', () => {
+    render(<App />);
+    expect(screen.getByLabelText('Full name')).toHaveAttribute('maxLength', '200');
+  });
+
   it('shows an error for a link without an allowed scheme', async () => {
     render(<App />);
     const url = screen.getAllByLabelText('Link URL')[0];
