@@ -1,7 +1,8 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { Content } from '../content/schema';
 import { App } from './App';
 import { clearAssets, putAssetWithId } from './assets/db';
+import { pruneUnusedAssets } from './assets/usage';
 import { exportSite, type ExportResult } from './export/exportSite';
 import { readImportFile, type ImportResult } from './import/readImportFile';
 import type { NoticeMessage } from './Notice';
@@ -29,6 +30,11 @@ export function EditorShell({
       : null,
   );
   const fileInput = useRef<HTMLInputElement>(null);
+
+  // Files replaced or removed in earlier sessions are cleaned up while no upload can be running.
+  useEffect(() => {
+    pruneUnusedAssets().catch((error: unknown) => console.warn('Could not tidy uploads', error));
+  }, []);
   const fileInputId = useId();
 
   async function onDownload() {

@@ -1,7 +1,8 @@
 import { toAssetRef, type AssetRef } from '../../content/assetRef';
-import { putAsset, totalAssetBytes } from './db';
+import { putAsset } from './db';
 import { downscaleImage } from './image';
 import { UploadError } from './errors';
+import { usedAssetBytes } from './usage';
 import { ALLOWED_IMAGE_TYPES, MAX_PDF_BYTES, MAX_TOTAL_BYTES } from './limits';
 
 export interface UploadDeps {
@@ -13,7 +14,7 @@ export interface UploadDeps {
 const defaultDeps: UploadDeps = {
   downscale: downscaleImage,
   put: putAsset,
-  total: totalAssetBytes,
+  total: () => usedAssetBytes(),
 };
 
 function toStorageError(error: unknown): UploadError {

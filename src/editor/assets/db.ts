@@ -54,10 +54,6 @@ export async function listAssets(): Promise<Array<{ id: string; size: number; ty
   );
 }
 
-export async function totalAssetBytes(): Promise<number> {
-  return (await listAssets()).reduce((sum, asset) => sum + asset.size, 0);
-}
-
 export async function clearAssets(): Promise<void> {
   await clear(store);
 }

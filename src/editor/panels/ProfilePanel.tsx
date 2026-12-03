@@ -1,4 +1,5 @@
 import type { Link } from '../../content/schema';
+import { StorageMeter } from '../assets/StorageMeter';
 import { ItemList } from '../fields/ItemList';
 import { TextField } from '../fields/TextField';
 import { UploadField } from '../fields/UploadField';
@@ -54,6 +55,7 @@ export function ProfilePanel() {
         value={profile.resume}
         onChange={(resume) => setProfile({ resume })}
       />
+      <StorageMeter />
       <div>
         <h3 className="mb-2 text-xs font-medium text-stone-600">Links</h3>
         <ItemList

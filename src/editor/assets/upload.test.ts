@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { clearAssets, getAsset, totalAssetBytes } from './db';
+import { clearAssets, getAsset } from './db';
 import { MAX_PDF_BYTES, MAX_TOTAL_BYTES } from './limits';
 import { addUpload, UploadError, type UploadDeps } from './upload';
 
@@ -67,12 +67,13 @@ describe('addUpload', () => {
   });
 
   it('rejects when the total would exceed 20 MB', async () => {
-    await addUpload(file(MAX_PDF_BYTES, 'application/pdf'), 'pdf');
-    await addUpload(file(MAX_PDF_BYTES, 'application/pdf'), 'pdf');
-    await addUpload(file(MAX_PDF_BYTES, 'application/pdf'), 'pdf');
-    await addUpload(file(MAX_PDF_BYTES - 100, 'application/pdf'), 'pdf');
-    expect(await totalAssetBytes()).toBeLessThanOrEqual(MAX_TOTAL_BYTES);
-    expect(await codeOf(addUpload(file(1000, 'application/pdf'), 'pdf'))).toBe('too-large');
+    const total = async () => MAX_TOTAL_BYTES - 500;
+    expect(await codeOf(addUpload(file(1000, 'application/pdf'), 'pdf', { total }))).toBe(
+      'too-large',
+    );
+    await expect(addUpload(file(500, 'application/pdf'), 'pdf', { total })).resolves.toMatch(
+      /^asset:/,
+    );
   });
 
   it('maps QuotaExceededError to quota', async () => {
