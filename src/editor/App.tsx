@@ -1,5 +1,6 @@
 import { Download, Eye, Pencil, Upload } from 'lucide-react';
 import { useState } from 'react';
+import { Notice, type NoticeMessage } from './Notice';
 import { ProfilePanel } from './panels/ProfilePanel';
 import { SectionList } from './panels/SectionList';
 import { TemplatePicker } from './panels/TemplatePicker';
@@ -13,9 +14,17 @@ export interface AppActions {
   onDownload?: () => void;
   onImport?: () => void;
   busy?: boolean;
+  notice?: NoticeMessage | null;
+  onDismissNotice?: () => void;
 }
 
-export function App({ onDownload, onImport, busy = false }: AppActions) {
+export function App({
+  onDownload,
+  onImport,
+  busy = false,
+  notice = null,
+  onDismissNotice = () => undefined,
+}: AppActions) {
   const content = useEditorStore((s) => s.content);
   const lastSavedAt = useEditorStore((s) => s.lastSavedAt);
   const [mobileView, setMobileView] = useState<'edit' | 'preview'>('edit');
@@ -48,6 +57,7 @@ export function App({ onDownload, onImport, busy = false }: AppActions) {
           </button>
         </div>
       </header>
+      {notice && <Notice notice={notice} onDismiss={onDismissNotice} />}
       <p className="border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-xs text-amber-900">
         Your work is saved in this browser only. Use <strong>Download my site</strong> to keep a
         backup you can import later.
