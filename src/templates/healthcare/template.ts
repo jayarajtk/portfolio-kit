@@ -1,7 +1,7 @@
 import type { Theme } from '../../content/schema';
 import type { TemplateDefinition } from '../types';
 
-const defaultTheme: Theme = { accent: '#0d9488', mode: 'light' };
+const defaultTheme: Theme = { accent: '#0f766e', mode: 'light' };
 
 export const healthcare: TemplateDefinition = {
   id: 'healthcare',

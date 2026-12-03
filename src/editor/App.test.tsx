@@ -1,0 +1,73 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { App } from './App';
+import { UploadError } from './assets/upload';
+import { UploadField } from './fields/UploadField';
+import { useEditorStore } from './store';
+import { resetEditorStore } from './testUtils';
+
+beforeEach(resetEditorStore);
+
+describe('App', () => {
+  it('editing the name field updates the store', async () => {
+    render(<App />);
+    const name = screen.getByLabelText('Full name');
+    await userEvent.clear(name);
+    await userEvent.type(name, 'Kim Lee');
+    expect(useEditorStore.getState().content.profile.name).toBe('Kim Lee');
+  });
+
+  it('choosing a template switches it and keeps the name', async () => {
+    render(<App />);
+    await userEvent.click(screen.getByRole('radio', { name: /Healthcare/ }));
+    expect(useEditorStore.getState().content.template).toBe('healthcare');
+    expect(useEditorStore.getState().content.profile.name).toBe('Alex Rivera');
+  });
+
+  it('warns when the accent colour has poor contrast', async () => {
+    render(<App />);
+    useEditorStore.getState().setTheme({ accent: '#ffff00', mode: 'light' });
+    expect(await screen.findByText(/hard to read/i)).toBeInTheDocument();
+  });
+
+  it('lets you type a new accent colour code character by character', async () => {
+    render(<App />);
+    const code = screen.getByLabelText('Accent colour code');
+    await userEvent.clear(code);
+    await userEvent.type(code, '#123456');
+    expect(code).toHaveValue('#123456');
+    expect(useEditorStore.getState().content.theme.accent).toBe('#123456');
+  });
+
+  it('shows an error for a link without an allowed scheme', async () => {
+    render(<App />);
+    const url = screen.getAllByLabelText('Link URL')[0];
+    if (!url) throw new Error('no link field');
+    await userEvent.clear(url);
+    await userEvent.type(url, 'javascript:alert(1)');
+    expect(screen.getByText(/Links must start with/)).toBeInTheDocument();
+  });
+});
+
+describe('UploadField', () => {
+  it('upload error code too-large shows a readable message', async () => {
+    const upload = async () => {
+      throw new UploadError('too-large', 'big');
+    };
+    render(
+      <UploadField
+        label="Résumé"
+        kind="pdf"
+        value={undefined}
+        onChange={() => undefined}
+        upload={upload}
+      />,
+    );
+    await userEvent.upload(
+      screen.getByLabelText('Résumé'),
+      new File(['x'], 'cv.pdf', { type: 'application/pdf' }),
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(/too big/i);
+  });
+});

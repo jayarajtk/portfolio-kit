@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { collectAssetIds } from '../content/assetRef';
 import { parseContent } from '../content/migrate';
 import { TEMPLATE_IDS } from '../content/schema';
+import { contrastRatio } from '../shared/color';
+import { PALETTES } from '../site/themeVars';
 import { getTemplate, TEMPLATES } from './registry';
 
 describe('template registry', () => {
@@ -31,5 +33,10 @@ describe('template registry', () => {
   it.each(TEMPLATE_IDS)('%s starter section ids are unique', (id) => {
     const ids = getTemplate(id).starterContent.sections.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it.each(TEMPLATE_IDS)('%s default accent is readable on its background (WCAG AA)', (id) => {
+    const { accent, mode } = getTemplate(id).defaultTheme;
+    expect(contrastRatio(accent, PALETTES[mode].bg)).toBeGreaterThanOrEqual(4.5);
   });
 });

@@ -121,7 +121,7 @@
   }
   ```
 - Produces (`registry.ts`): `TEMPLATES: readonly TemplateDefinition[]` (order: developer, educator, healthcare, creative, business); `getTemplate(id: TemplateId): TemplateDefinition`.
-- Starter section sets: Developer (About, Experience, Projects, Skills, Contact); Educator (About, Teaching, Education, Publications, Skills, Contact); Healthcare (About, Clinical Experience, Education & Certifications, Specialties, Contact); Creative (About, Selected Work [cards], Gallery, Clients [tags], Contact); Business (About, Experience, Case Studies [cards], Expertise [tags], Contact). Default themes: developer dark `#22d3ee`, educator light `#b45309`, healthcare light `#0d9488`, creative dark `#f472b6`, business light `#1d4ed8`.
+- Starter section sets: Developer (About, Experience, Projects, Skills, Contact); Educator (About, Teaching, Education, Publications, Skills, Contact); Healthcare (About, Clinical Experience, Education & Certifications, Specialties, Contact); Creative (About, Selected Work [cards], Gallery, Clients [tags], Contact); Business (About, Experience, Case Studies [cards], Expertise [tags], Contact). Default themes: developer dark `#22d3ee`, educator light `#b45309`, healthcare light `#0f766e`, creative dark `#f472b6`, business light `#1d4ed8`.
 - `loadScene` for each template points to `./Scene.tsx` in its folder; Task 5 creates those files. Until then each `Scene.tsx` is a component returning `null` so the build passes.
 
 - [ ] **Step 1: Write failing tests:** `every template starterContent passes parseContent`; `template ids are unique and match TEMPLATE_IDS`; `starterContent.template equals its definition id`; `starter content contains no asset refs` (so samples work without uploads).
