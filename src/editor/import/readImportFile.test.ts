@@ -25,7 +25,7 @@ async function exportedZip(): Promise<File> {
   return new File([await result.blob.arrayBuffer()], result.fileName, { type: 'application/zip' });
 }
 
-async function zipFile(files: Record<string, string>): Promise<File> {
+async function zipFile(files: Record<string, string | Blob>): Promise<File> {
   const zip = new JSZip();
   for (const [name, text] of Object.entries(files)) zip.file(name, text);
   return new File([await zip.generateAsync({ type: 'arraybuffer' })], 'site.zip', {
@@ -89,5 +89,19 @@ describe('readImportFile', () => {
     const gallery = result.content.sections.find((s) => s.type === 'gallery');
     expect(gallery?.type === 'gallery' && gallery.items).toEqual([]);
     expect(result.missingAssets.sort()).toEqual(Object.keys(ASSETS).sort());
+  });
+
+  it('imports a site that was unzipped and zipped again inside a folder', async () => {
+    const result = await readImportFile(
+      await zipFile({
+        '__MACOSX/jane-portfolio/._content.json': 'junk',
+        'jane-portfolio/index.html': '<html></html>',
+        'jane-portfolio/content.json': JSON.stringify(fullContentFixture()),
+        'jane-portfolio/media/photo0001.webp': new Blob(['photo'], { type: 'image/webp' }),
+      }),
+    );
+    if (!result.ok) throw new Error(result.error);
+    expect(result.content.profile.photo).toBe('asset:photo0001');
+    expect(result.assets.map((a) => a.id)).toEqual(['photo0001']);
   });
 });

@@ -86,14 +86,21 @@ async function readZip(file: File): Promise<ImportResult> {
   } catch {
     return { ok: false, error: NOT_SUPPORTED };
   }
-  const contentFile = zip.file('content.json');
+  // Accept content.json at the root, or inside one folder (an unzipped download zipped again).
+  const contentFile = zip
+    .file(/(^|\/)content\.json$/)
+    .filter((entry) => !entry.name.startsWith('__MACOSX/'))
+    .sort((a, b) => a.name.split('/').length - b.name.split('/').length)
+    .find((entry) => entry.name.split('/').length <= 2);
   if (!contentFile) return { ok: false, error: NO_CONTENT };
+  const root = contentFile.name.slice(0, -'content.json'.length);
   const validated = validate(await contentFile.async('string'));
   if (!validated.ok) return validated;
 
   const assets: Array<{ id: string; blob: Blob }> = [];
-  for (const entry of zip.file(/^media\/[^/]+$/)) {
-    const match = /^media\/([^/.]+)\.([a-z0-9]+)$/.exec(entry.name);
+  for (const entry of zip.file(/(^|\/)media\/[^/]+$/)) {
+    if (!entry.name.startsWith(`${root}media/`)) continue;
+    const match = /^media\/([^/.]+)\.([a-z0-9]+)$/.exec(entry.name.slice(root.length));
     const id = match?.[1];
     const type = match?.[2] ? MIME_BY_EXTENSION[match[2]] : undefined;
     if (!id || !type || !ASSET_ID_PATTERN.test(id)) continue;

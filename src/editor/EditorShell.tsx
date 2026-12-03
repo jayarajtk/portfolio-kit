@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { Content } from '../content/schema';
 import { App } from './App';
-import { clearAssets, putAssetWithId } from './assets/db';
+import { putAssetWithId } from './assets/db';
 import { pruneUnusedAssets } from './assets/usage';
 import { exportSite, type ExportResult } from './export/exportSite';
+import { applyImport } from './import/applyImport';
 import { readImportFile, type ImportResult } from './import/readImportFile';
 import type { NoticeMessage } from './Notice';
 import { useEditorStore } from './store';
@@ -74,9 +75,11 @@ export function EditorShell({
         return;
       }
       if (!window.confirm('Replace everything in the editor with the imported site?')) return;
-      await clearAssets();
-      for (const asset of result.assets) await putAssetWithId(asset.id, asset.blob);
-      useEditorStore.getState().replaceContent(result.content);
+      await applyImport(result, {
+        put: putAssetWithId,
+        prune: pruneUnusedAssets,
+        replace: (content) => useEditorStore.getState().replaceContent(content),
+      });
       setNotice({
         kind: 'success',
         lines: [
