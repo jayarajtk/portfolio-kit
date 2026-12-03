@@ -1,0 +1,26 @@
+/// <reference types="vitest/config" />
+import { resolve } from 'node:path';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'vite';
+
+// Relative base so both the editor and every exported site work under any sub-path
+// (e.g. https://user.github.io/my-portfolio/).
+export default defineConfig({
+  base: './',
+  plugins: [react(), tailwindcss()],
+  build: {
+    manifest: true,
+    rollupOptions: {
+      input: {
+        editor: resolve(import.meta.dirname, 'index.html'),
+        site: resolve(import.meta.dirname, 'site/index.html'),
+      },
+    },
+  },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./vitest.setup.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
+  },
+});

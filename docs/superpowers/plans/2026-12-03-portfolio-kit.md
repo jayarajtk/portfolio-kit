@@ -26,6 +26,7 @@
 - Nothing is pushed, and no GitHub repo is created, without the user's explicit go-ahead.
 
 **Spec refinements decided in this plan** (consistent with the spec's intent):
+
 - Uploaded files go under `media/` in the export (not `assets/`) so they never collide with Vite's `assets/` chunk folder.
 - The exported HTML carries two inline JSON blocks: `#portfolio-content` (content unchanged, `asset:` refs kept) and `#portfolio-media` (`{ [id]: "media/<id>.<ext>" }`). The site resolves refs through the map. This keeps `content.json` and the inline content identical.
 - The built site HTML lives at `site/index.html` and references `../assets/…`; export writes it as root `index.html` and rewrites `"../assets/` → `"./assets/`.
@@ -43,10 +44,12 @@
 ### Task 1: Scaffold the project
 
 **Files:**
+
 - Create: `package.json`, `vite.config.ts`, `tsconfig.json`, `tsconfig.node.json`, `eslint.config.js`, `.prettierrc.json`, `.gitignore`, `index.html`, `site/index.html`, `src/editor/main.tsx`, `src/site/main.tsx`, `src/styles.css`, `vitest.setup.ts`, `LICENSE`, `README.md`
 - Test: `src/smoke.test.ts`
 
 **Interfaces:**
+
 - Produces: npm scripts `dev`, `build` (`tsc -b && vite build`), `preview`, `lint`, `format`, `format:check`, `typecheck` (`tsc -b --noEmit`), `test` (`vitest run`), `test:e2e` (`playwright test`). Vite inputs `{ editor: 'index.html', site: 'site/index.html' }`. Vitest env `jsdom`, setup file `vitest.setup.ts` importing `@testing-library/jest-dom/vitest` and `fake-indexeddb/auto`.
 
 - [ ] **Step 1:** `git init` in the project root; the spec already exists under `docs/`.
@@ -59,10 +62,12 @@
 ### Task 2: Content schema and migrations
 
 **Files:**
+
 - Create: `src/content/schema.ts`, `src/content/migrate.ts`, `src/content/assetRef.ts`, `src/content/sections.ts`
 - Test: `src/content/schema.test.ts`, `src/content/migrate.test.ts`, `src/content/assetRef.test.ts`
 
 **Interfaces:**
+
 - Produces (`schema.ts`): `TEMPLATE_IDS = ['developer','educator','healthcare','creative','business'] as const`; `type TemplateId`; `SECTION_TYPES = ['text','timeline','tags','cards','gallery','contact'] as const`; `type SectionType`; `CURRENT_SCHEMA_VERSION = 1`; `safeUrlSchema` (empty string allowed); `assetRefSchema`; `contentSchema`; types `Content`, `Profile`, `Theme` (`{ accent: string /* #rrggbb */; mode: 'light'|'dark' }`), `Link`, `Section` (discriminated union on `type`, every section has `id`, `title`, `visible`), `TimelineItem`, `CardItem`, `GalleryItem`. Shapes exactly as spec §6.2.
 - Produces (`migrate.ts`): `parseContent(input: unknown): ParseResult` where `type ParseResult = { ok: true; content: Content } | { ok: false; errors: string[] }`. Errors are human-readable `"<path>: <message>"`. A `schemaVersion` greater than current yields the error `"This file was made with a newer version of Portfolio Kit."`.
 - Produces (`assetRef.ts`): `type AssetRef = \`asset:${string}\``; `isAssetRef(value: unknown): value is AssetRef`; `assetIdOf(ref: AssetRef): string`; `collectAssetIds(content: Content): string[]` (unique, from profile.photo, profile.resume, card images, gallery images).
@@ -85,18 +90,33 @@
 ### Task 3: Template registry and starter content
 
 **Files:**
+
 - Create: `src/templates/types.ts`, `src/templates/registry.ts`, `src/templates/{developer,educator,healthcare,creative,business}/template.ts`
 - Test: `src/templates/registry.test.ts`
 
 **Interfaces:**
+
 - Consumes: `Content`, `Theme`, `TemplateId` from Task 2.
 - Produces (`types.ts`):
   ```ts
-  interface SceneProps { accent: string; mode: Theme['mode']; quality: 'low' | 'high' }
-  interface TemplateLayout { fontClass: string; headingClass: string; cardClass: string; heroAlign: 'left' | 'center' }
+  interface SceneProps {
+    accent: string;
+    mode: Theme['mode'];
+    quality: 'low' | 'high';
+  }
+  interface TemplateLayout {
+    fontClass: string;
+    headingClass: string;
+    cardClass: string;
+    heroAlign: 'left' | 'center';
+  }
   interface TemplateDefinition {
-    id: TemplateId; label: string; description: string;
-    defaultTheme: Theme; starterContent: Content; layout: TemplateLayout;
+    id: TemplateId;
+    label: string;
+    description: string;
+    defaultTheme: Theme;
+    starterContent: Content;
+    layout: TemplateLayout;
     loadScene: () => Promise<{ default: React.ComponentType<SceneProps> }>;
   }
   ```
@@ -112,11 +132,13 @@
 ### Task 4: Site renderer (no 3D yet)
 
 **Files:**
+
 - Create: `src/site/Site.tsx`, `src/site/Hero.tsx`, `src/site/HeroFallback.tsx`, `src/site/sections/{TextSection,TimelineSection,TagsSection,CardsSection,GallerySection,ContactSection}.tsx`, `src/site/contentSource.ts`, `src/shared/messages.ts`, `src/site/themeVars.ts`
 - Modify: `src/site/main.tsx`
 - Test: `src/site/Site.test.tsx`, `src/site/contentSource.test.ts`
 
 **Interfaces:**
+
 - Consumes: Task 2 types, `getTemplate` from Task 3.
 - Produces (`messages.ts`): `PREVIEW_UPDATE = 'portfolio-kit:update'`, `PREVIEW_READY = 'portfolio-kit:ready'`; `type PreviewUpdateMessage = { type: typeof PREVIEW_UPDATE; content: Content; assetUrls: Record<string, string> }`; `isPreviewUpdateMessage(data: unknown): data is PreviewUpdateMessage`.
 - Produces (`contentSource.ts`): `readInlineContent(doc: Document): ParseResult | null` (reads `#portfolio-content`); `readInlineMedia(doc: Document): Record<string, string>` (reads `#portfolio-media`, `{}` if missing); `makeAssetResolver(map: Record<string, string>): (ref: string | undefined) => string | undefined`; `usePreviewContent(expectedOrigin: string): PreviewUpdateMessage | null` (ignores messages whose `event.origin !== expectedOrigin`, posts `PREVIEW_READY` to `window.parent` on mount).
@@ -140,11 +162,13 @@
 ### Task 5: 3D hero scenes with fallback
 
 **Files:**
+
 - Create: `src/site/hero3d/Hero3D.tsx`, `src/site/hero3d/heroMode.ts`, `src/site/hero3d/SceneErrorBoundary.tsx`, `src/site/hero3d/useInView.ts`
 - Modify: `src/templates/*/Scene.tsx` (all five), `src/site/main.tsx` (pass `heroSlot`)
 - Test: `src/site/hero3d/heroMode.test.ts`, `src/site/hero3d/Hero3D.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `SceneProps`, `TemplateDefinition.loadScene` (Task 3); `HeroFallback` (Task 4).
 - Produces: `chooseHeroMode(env: { reducedMotion: boolean; webgl: boolean }): 'scene' | 'fallback'`; `detectWebGL(): boolean`; `qualityFor(width: number): 'low' | 'high'` (`< 768` → `'low'`); `Hero3D(props: { templateId: TemplateId; theme: Theme })` — `React.lazy(getTemplate(id).loadScene)` inside `Suspense` (fallback `HeroFallback`) and `SceneErrorBoundary` (fallback `HeroFallback`); `<Canvas aria-hidden dpr={[1, 2]} frameloop={inView ? 'always' : 'never'}>`.
 - Scenes (visuals per spec §6.3; geometry/materials are the builder's call; all colour from `accent`, `low` quality halves counts):
@@ -161,26 +185,37 @@
 ### Task 6: Editor store and asset storage
 
 **Files:**
+
 - Create: `src/editor/store.ts`, `src/editor/assets/db.ts`, `src/editor/assets/image.ts`, `src/editor/assets/upload.ts`, `src/editor/assets/limits.ts`
 - Test: `src/editor/store.test.ts`, `src/editor/assets/upload.test.ts`
 
 **Interfaces:**
+
 - Consumes: Task 2 types and helpers, `getTemplate` (Task 3).
 - Produces (`limits.ts`): `MAX_IMAGE_EDGE = 1600`, `MAX_PDF_BYTES = 5 * 1024 * 1024`, `MAX_TOTAL_BYTES = 20 * 1024 * 1024`.
 - Produces (`db.ts`, over `idb-keyval` with store `portfolio-kit-assets`): `putAsset(blob: Blob): Promise<string>`, `putAssetWithId(id: string, blob: Blob): Promise<void>`, `getAsset(id: string): Promise<Blob | undefined>`, `deleteAsset(id: string): Promise<void>`, `listAssets(): Promise<Array<{ id: string; size: number; type: string }>>`, `totalAssetBytes(): Promise<number>`, `clearAssets(): Promise<void>`.
 - Produces (`image.ts`): `downscaleImage(file: Blob, maxEdge?: number): Promise<Blob>` (canvas, WebP with JPEG fallback, quality 0.85; returns the original if already within bounds); throws `UploadError('unsupported')` if the browser cannot decode it.
 - Produces (`upload.ts`): `class UploadError extends Error { code: 'too-large' | 'unsupported' | 'quota' | 'storage-unavailable' }`; `addUpload(file: File, kind: 'image' | 'pdf'): Promise<AssetRef>`. PDF must be `application/pdf` and ≤ `MAX_PDF_BYTES`; total after insert must be ≤ `MAX_TOTAL_BYTES`; IndexedDB `QuotaExceededError` → `'quota'`; IndexedDB open failure → `'storage-unavailable'`. `image.ts` canvas work is injected as a parameter in tests (`addUpload(file, kind, { downscale })`).
 - Produces (`store.ts`, Zustand + `persist` to `localStorage` key `portfolio-kit:content:v1`, rehydrate runs `parseContent` and falls back to developer starter content on failure):
+
   ```ts
   interface EditorState {
-    content: Content; themeCustomized: boolean; lastSavedAt: number | null;
-    setProfile(patch: Partial<Profile>): void; setTheme(patch: Partial<Theme>): void;
-    switchTemplate(id: TemplateId): void; loadSample(id: TemplateId): void;
-    addSection(type: SectionType): void; updateSection(id: string, section: Section): void;
-    moveSection(id: string, dir: -1 | 1): void; toggleSection(id: string): void; removeSection(id: string): void;
+    content: Content;
+    themeCustomized: boolean;
+    lastSavedAt: number | null;
+    setProfile(patch: Partial<Profile>): void;
+    setTheme(patch: Partial<Theme>): void;
+    switchTemplate(id: TemplateId): void;
+    loadSample(id: TemplateId): void;
+    addSection(type: SectionType): void;
+    updateSection(id: string, section: Section): void;
+    moveSection(id: string, dir: -1 | 1): void;
+    toggleSection(id: string): void;
+    removeSection(id: string): void;
     replaceContent(content: Content): void;
   }
   ```
+
   `setTheme` sets `themeCustomized = true`. `switchTemplate` changes `template` and, only if `!themeCustomized`, `theme`. `loadSample` replaces content and resets `themeCustomized`. `moveSection` at either end is a no-op.
 
 - [ ] **Step 1: Write failing tests:**
@@ -193,11 +228,13 @@
 ### Task 7: Editor UI and live preview
 
 **Files:**
+
 - Create: `src/editor/App.tsx`, `src/editor/panels/{TemplatePicker,ThemePanel,ProfilePanel,SectionList}.tsx`, `src/editor/sections/{TextEditor,TimelineEditor,TagsEditor,CardsEditor,GalleryEditor,ContactEditor}.tsx`, `src/editor/fields/{TextField,TextArea,ListField,UploadField}.tsx`, `src/editor/preview/PreviewFrame.tsx`, `src/editor/contrast.ts`
 - Modify: `src/editor/main.tsx`
 - Test: `src/editor/contrast.test.ts`, `src/editor/SectionList.test.tsx`, `src/editor/PreviewFrame.test.tsx`, `src/editor/App.test.tsx`
 
 **Interfaces:**
+
 - Consumes: store and `addUpload`/`UploadError` (Task 6), `TEMPLATES` (Task 3), message types (Task 4), `exportSite` (Task 8) and `readImportFile` (Task 9). Until Tasks 8–9 land, the Import/Download buttons are rendered disabled.
 - Produces (`contrast.ts`): `contrastRatio(hexA: string, hexB: string): number`; `meetsAA(fg: string, bg: string): boolean` (≥ 4.5).
 - `PreviewFrame`: iframe `src="site/index.html?preview=1"`, title `"Site preview"`; on `PREVIEW_READY` from the iframe's origin and on every content change (debounced 150 ms) it posts `PreviewUpdateMessage` with `targetOrigin = window.location.origin`; builds `assetUrls` with `URL.createObjectURL` for `collectAssetIds(content)` and revokes stale URLs. Desktop/Mobile toggle sets iframe width `100%` / `390px`.
@@ -211,22 +248,30 @@
 ### Task 8: Export ("Download my site")
 
 **Files:**
+
 - Create: `src/editor/export/manifest.ts`, `src/editor/export/html.ts`, `src/editor/export/exportSite.ts`, `src/editor/export/slugify.ts`, `src/editor/export/readme.ts`
 - Modify: `src/editor/App.tsx` (enable Download button)
 - Test: `src/editor/export/manifest.test.ts`, `src/editor/export/html.test.ts`, `src/editor/export/exportSite.test.ts`
 
 **Interfaces:**
+
 - Consumes: `parseContent`, `collectAssetIds` (Task 2), `getAsset` (Task 6).
 - Produces (`manifest.ts`): `type ViteManifest = Record<string, { file: string; css?: string[]; assets?: string[]; imports?: string[]; dynamicImports?: string[] }>`; `collectEntryFiles(manifest: ViteManifest, entryKey: string): string[]` — the entry's `file`, `css`, `assets`, recursively all `imports` and `dynamicImports`, deduped, cycle-safe.
 - Produces (`html.ts`): `injectIntoHtml(html: string, data: { content: Content; media: Record<string, string>; title: string; description: string }): string` — sets `<title>`, `<meta name="description">`, `og:title`, `og:description`; appends `<script type="application/json" id="portfolio-content">` and `id="portfolio-media"` before `</head>`; JSON escapes `<` as `<`, `>` as `>`, `&` as `&`, U+2028/U+2029; attribute values HTML-escaped; rewrites `"../assets/` to `"./assets/`.
 - Produces (`slugify.ts`): `slugify(name: string): string` — lowercase ASCII, hyphens, max 48 chars, `'portfolio'` if empty.
 - Produces (`exportSite.ts`):
+
   ```ts
-  interface ExportDeps { fetchText(path: string): Promise<string>; fetchBlob(path: string): Promise<Blob>; getAsset(id: string): Promise<Blob | undefined> }
-  type ExportResult = { ok: true; blob: Blob; fileName: string } | { ok: false; errors: string[] }
-  function buildSiteZip(content: Content, deps: ExportDeps): Promise<ExportResult>
-  function exportSite(content: Content): Promise<ExportResult>  // real deps via fetch relative to document base; triggers download
+  interface ExportDeps {
+    fetchText(path: string): Promise<string>;
+    fetchBlob(path: string): Promise<Blob>;
+    getAsset(id: string): Promise<Blob | undefined>;
+  }
+  type ExportResult = { ok: true; blob: Blob; fileName: string } | { ok: false; errors: string[] };
+  function buildSiteZip(content: Content, deps: ExportDeps): Promise<ExportResult>;
+  function exportSite(content: Content): Promise<ExportResult>; // real deps via fetch relative to document base; triggers download
   ```
+
   Zip layout: `index.html`, `assets/…` (from `collectEntryFiles(manifest, 'site/index.html')`), `media/<id>.<ext>` (ext from MIME: webp, jpg, png, pdf), `content.json` (pretty-printed), `README.txt`. File name `<slugify(name)>-portfolio.zip`. Description = first 160 chars of the first visible text section, else headline. Missing asset blob → `{ ok: false, errors: ['A file used on your site is missing: <id>. Re-upload it.'] }`. If the manifest fetch 404s (dev server) → `{ ok: false, errors: ['Download works on the published editor. Run "npm run build && npm run preview" locally.'] }`.
 
 - [ ] **Step 1: Write failing tests:**
@@ -242,11 +287,13 @@
 ### Task 9: Import
 
 **Files:**
+
 - Create: `src/editor/import/readImportFile.ts`
 - Modify: `src/editor/App.tsx` (enable Import button: file input accepting `.zip,.json`, `confirm` before replace, then `clearAssets`, `putAssetWithId` for each asset, `replaceContent`)
 - Test: `src/editor/import/readImportFile.test.ts`
 
 **Interfaces:**
+
 - Consumes: `parseContent`, `collectAssetIds` (Task 2), `putAssetWithId`, `clearAssets` (Task 6).
 - Produces: `readImportFile(file: File): Promise<ImportResult>`; `type ImportResult = { ok: true; content: Content; assets: Array<{ id: string; blob: Blob }> } | { ok: false; error: string }`. Zip: reads `content.json`, maps `media/<id>.<ext>` to ids, warns (still ok) if a referenced asset is missing by dropping that ref. JSON: content only. Errors: `"This zip doesn't contain a Portfolio Kit site (content.json is missing)."`, `"The file isn't valid JSON."`, or the joined `parseContent` errors. Nothing in the store is touched until the result is ok and the user confirms.
 
@@ -256,10 +303,12 @@
 ### Task 10: End-to-end test, CI and README
 
 **Files:**
+
 - Create: `playwright.config.ts`, `e2e/export.spec.ts`, `e2e/serveDir.ts`, `.github/workflows/deploy.yml`
 - Modify: `README.md`
 
 **Interfaces:**
+
 - `playwright.config.ts`: Chromium only; `webServer` `npm run build && npm run preview -- --port 4173 --strictPort`; `baseURL` `http://localhost:4173`.
 - `e2e/serveDir.ts`: `serveDir(dir: string): Promise<{ url: string; close(): Promise<void> }>` using `node:http` on port 0 (no new dependency).
 - Workflow: on push to `main` and PRs — `npm ci`, `lint`, `format:check`, `typecheck`, `test`, `npx playwright install --with-deps chromium`, `test:e2e`, `build`; deploy to GitHub Pages (`actions/upload-pages-artifact`, `actions/deploy-pages`) on `main` only.

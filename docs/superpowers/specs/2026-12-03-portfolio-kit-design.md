@@ -59,11 +59,11 @@ The old repository is inspiration only and is not modified.
 
 ## 4. Approaches considered
 
-| Approach | Summary | Trade-off |
-|---|---|---|
-| **A. Static editor + downloadable site (chosen)** | Hosted editor, autosave in browser, export a zip | Simplest, no infra. Publishing and updates are a manual upload step. |
-| B. Git-based CMS (Decap / Sveltia) per fork | Edits commit to the person's repo, auto-redeploy | Needs GitHub account, one-time setup, OAuth proxy. Generic forms, no 3D live preview. |
-| C. Hosted multi-user app (Supabase / Firebase) | Sign up, edit, publish at `site/u/name` | Best UX, but a real backend: auth, DB, storage, abuse handling, costs. Several times the build. |
+| Approach                                          | Summary                                          | Trade-off                                                                                       |
+| ------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| **A. Static editor + downloadable site (chosen)** | Hosted editor, autosave in browser, export a zip | Simplest, no infra. Publishing and updates are a manual upload step.                            |
+| B. Git-based CMS (Decap / Sveltia) per fork       | Edits commit to the person's repo, auto-redeploy | Needs GitHub account, one-time setup, OAuth proxy. Generic forms, no 3D live preview.           |
+| C. Hosted multi-user app (Supabase / Firebase)    | Sign up, edit, publish at `site/u/name`          | Best UX, but a real backend: auth, DB, storage, abuse handling, costs. Several times the build. |
 
 The user picked **A**. Because all content is one versioned JSON file, moving to C later is an upgrade, not a
 rewrite.
@@ -81,43 +81,62 @@ rewrite.
 
 ### 6.1 Stack
 
-| Concern | Choice | Reason |
-|---|---|---|
-| Build | Vite, npm with lock file | CRA is deprecated; Vite supports multi-page builds needed for export. |
-| UI | React 18 + TypeScript (`strict`) | User standard. |
-| Styling | Tailwind CSS | Used in the old project; fast theming via CSS variables. |
-| 3D | `three`, `@react-three/fiber`, `@react-three/drei` | Declarative 3D in React; standard ecosystem. |
-| Validation | Zod | Content schema, import validation, inferred TS types. |
-| Editor state | Zustand | Shared client state between forms and preview; user standard. |
-| Zip | JSZip | Export and import of the site zip; no built-in browser zip API. |
-| Asset storage | `idb-keyval` (IndexedDB) | Images/PDFs exceed `localStorage` limits; tiny wrapper over IndexedDB. |
-| Icons | `lucide-react` | Used in the old project. |
-| Tests | Vitest, React Testing Library, Playwright | User standard. |
+| Concern       | Choice                                             | Reason                                                                 |
+| ------------- | -------------------------------------------------- | ---------------------------------------------------------------------- |
+| Build         | Vite, npm with lock file                           | CRA is deprecated; Vite supports multi-page builds needed for export.  |
+| UI            | React 18 + TypeScript (`strict`)                   | User standard.                                                         |
+| Styling       | Tailwind CSS                                       | Used in the old project; fast theming via CSS variables.               |
+| 3D            | `three`, `@react-three/fiber`, `@react-three/drei` | Declarative 3D in React; standard ecosystem.                           |
+| Validation    | Zod                                                | Content schema, import validation, inferred TS types.                  |
+| Editor state  | Zustand                                            | Shared client state between forms and preview; user standard.          |
+| Zip           | JSZip                                              | Export and import of the site zip; no built-in browser zip API.        |
+| Asset storage | `idb-keyval` (IndexedDB)                           | Images/PDFs exceed `localStorage` limits; tiny wrapper over IndexedDB. |
+| Icons         | `lucide-react`                                     | Used in the old project.                                               |
+| Tests         | Vitest, React Testing Library, Playwright          | User standard.                                                         |
 
 ### 6.2 Content model (`content.json`)
 
 ```jsonc
 {
   "schemaVersion": 1,
-  "template": "developer",            // developer | educator | healthcare | creative | business
-  "theme": { "accent": "#6366f1", "mode": "dark" },   // mode: light | dark
+  "template": "developer", // developer | educator | healthcare | creative | business
+  "theme": { "accent": "#6366f1", "mode": "dark" }, // mode: light | dark
   "profile": {
-    "name": "", "headline": "", "location": "", "email": "", "phone": "",
-    "photo": "asset:abc123",          // optional asset reference
-    "resume": "asset:def456",         // optional, PDF
-    "links": [{ "label": "LinkedIn", "url": "https://…" }]
+    "name": "",
+    "headline": "",
+    "location": "",
+    "email": "",
+    "phone": "",
+    "photo": "asset:abc123", // optional asset reference
+    "resume": "asset:def456", // optional, PDF
+    "links": [{ "label": "LinkedIn", "url": "https://…" }],
   },
   "sections": [
-    { "id": "s1", "type": "text",     "title": "About",      "visible": true, "body": "…" },
-    { "id": "s2", "type": "timeline", "title": "Experience", "visible": true,
-      "items": [{ "title": "", "subtitle": "", "period": "", "details": ["…"] }] },
-    { "id": "s3", "type": "tags",     "title": "Skills",     "visible": true, "items": ["…"] },
-    { "id": "s4", "type": "cards",    "title": "Projects",   "visible": true,
-      "items": [{ "title": "", "subtitle": "", "description": "", "url": "", "image": "asset:…" }] },
-    { "id": "s5", "type": "gallery",  "title": "Gallery",    "visible": true,
-      "items": [{ "image": "asset:…", "caption": "" }] },
-    { "id": "s6", "type": "contact",  "title": "Contact",    "visible": true, "body": "" }
-  ]
+    { "id": "s1", "type": "text", "title": "About", "visible": true, "body": "…" },
+    {
+      "id": "s2",
+      "type": "timeline",
+      "title": "Experience",
+      "visible": true,
+      "items": [{ "title": "", "subtitle": "", "period": "", "details": ["…"] }],
+    },
+    { "id": "s3", "type": "tags", "title": "Skills", "visible": true, "items": ["…"] },
+    {
+      "id": "s4",
+      "type": "cards",
+      "title": "Projects",
+      "visible": true,
+      "items": [{ "title": "", "subtitle": "", "description": "", "url": "", "image": "asset:…" }],
+    },
+    {
+      "id": "s5",
+      "type": "gallery",
+      "title": "Gallery",
+      "visible": true,
+      "items": [{ "image": "asset:…", "caption": "" }],
+    },
+    { "id": "s6", "type": "contact", "title": "Contact", "visible": true, "body": "" },
+  ],
 }
 ```
 
@@ -145,13 +164,13 @@ A template is a TypeScript module, not data, with:
 
 Every template renders the same six section components, so section types never multiply per profession.
 
-| Template | Look | 3D hero |
-|---|---|---|
-| Developer | Dark, monospace accents | Floating wireframe shapes drifting toward the cursor |
-| Educator / Academic | Light, editorial | Slowly turning globe of points |
-| Healthcare | Clean, calm | Rotating DNA double helix |
-| Creative / Designer | Bold, image-first | Glossy morphing blob |
-| Business / Consultant | Navy, structured | 3D bar chart rising into place |
+| Template              | Look                    | 3D hero                                              |
+| --------------------- | ----------------------- | ---------------------------------------------------- |
+| Developer             | Dark, monospace accents | Floating wireframe shapes drifting toward the cursor |
+| Educator / Academic   | Light, editorial        | Slowly turning globe of points                       |
+| Healthcare            | Clean, calm             | Rotating DNA double helix                            |
+| Creative / Designer   | Bold, image-first       | Glossy morphing blob                                 |
+| Business / Consultant | Navy, structured        | 3D bar chart rising into place                       |
 
 Switching template in the editor keeps the person's content and only changes `template` and (if the person
 has not customized it) `theme`. "Start from sample" is a separate, confirmed action that replaces content.
@@ -253,12 +272,12 @@ is for.)
 
 ## 7. Risks
 
-| Risk | Mitigation |
-|---|---|
-| Large three.js bundle slows sites | Separate lazy chunk, text-first render, only the active template's scene is loaded |
-| Browser storage cleared → lost work | Autosave + visible "Last saved" status + prompt to export a backup zip |
-| Exported site's look drifts from preview | Preview and export use the same site entry |
-| Manifest format change in a future Vite major | Covered by the manifest unit test; Vite version pinned in lock file |
+| Risk                                          | Mitigation                                                                         |
+| --------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Large three.js bundle slows sites             | Separate lazy chunk, text-first render, only the active template's scene is loaded |
+| Browser storage cleared → lost work           | Autosave + visible "Last saved" status + prompt to export a backup zip             |
+| Exported site's look drifts from preview      | Preview and export use the same site entry                                         |
+| Manifest format change in a future Vite major | Covered by the manifest unit test; Vite version pinned in lock file                |
 
 ## 8. Left to the builder
 
