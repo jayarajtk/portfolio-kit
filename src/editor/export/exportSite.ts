@@ -18,6 +18,8 @@ export type ExportResult =
   { ok: true; blob: Blob; fileName: string } | { ok: false; errors: string[] };
 
 export const SITE_ENTRY = 'site/index.html';
+/** Must match build.manifest in vite.config.ts. Kept out of hidden folders, which some hosts skip. */
+export const MANIFEST_PATH = 'build-manifest.json';
 export const DEV_SERVER_MESSAGE =
   'Download works on the published editor. Run "npm run build && npm run preview" locally.';
 
@@ -48,7 +50,7 @@ function pageDescription(content: Content): string {
 
 async function loadManifest(deps: ExportDeps): Promise<ViteManifest | null> {
   try {
-    const parsed: unknown = JSON.parse(await deps.fetchText('.vite/manifest.json'));
+    const parsed: unknown = JSON.parse(await deps.fetchText(MANIFEST_PATH));
     return typeof parsed === 'object' && parsed !== null && SITE_ENTRY in parsed
       ? (parsed as ViteManifest)
       : null;

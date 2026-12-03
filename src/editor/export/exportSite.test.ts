@@ -2,7 +2,7 @@ import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
 import { fullContentFixture } from '../../content/fixtures';
 import type { Content } from '../../content/schema';
-import { buildSiteZip, DEV_SERVER_MESSAGE, type ExportDeps } from './exportSite';
+import { buildSiteZip, DEV_SERVER_MESSAGE, MANIFEST_PATH, type ExportDeps } from './exportSite';
 import type { ViteManifest } from './manifest';
 
 const manifest: ViteManifest = {
@@ -23,7 +23,7 @@ const ASSETS: Record<string, Blob> = {
 function deps(overrides: Partial<ExportDeps> = {}): ExportDeps {
   return {
     fetchText: async (path) => {
-      if (path === '.vite/manifest.json') return JSON.stringify(manifest);
+      if (path === MANIFEST_PATH) return JSON.stringify(manifest);
       if (path === 'site/index.html') return SITE_HTML;
       throw new Error(`unexpected ${path}`);
     },
@@ -36,6 +36,12 @@ function deps(overrides: Partial<ExportDeps> = {}): ExportDeps {
 async function unzip(blob: Blob) {
   return JSZip.loadAsync(new Uint8Array(await blob.arrayBuffer()));
 }
+
+describe('MANIFEST_PATH', () => {
+  it('is not inside a hidden folder, which some static hosts refuse to publish', () => {
+    expect(MANIFEST_PATH.split('/').some((part) => part.startsWith('.'))).toBe(false);
+  });
+});
 
 describe('buildSiteZip', () => {
   it('produces index.html, content.json, README.txt, entry files and media', async () => {

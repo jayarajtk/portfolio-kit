@@ -2,7 +2,7 @@ import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
 import { fullContentFixture } from '../../content/fixtures';
 import { NEWER_VERSION_MESSAGE } from '../../content/migrate';
-import { buildSiteZip } from '../export/exportSite';
+import { buildSiteZip, MANIFEST_PATH } from '../export/exportSite';
 import { readImportFile } from './readImportFile';
 
 const ASSETS: Record<string, Blob> = {
@@ -15,7 +15,7 @@ const ASSETS: Record<string, Blob> = {
 async function exportedZip(): Promise<File> {
   const result = await buildSiteZip(fullContentFixture(), {
     fetchText: async (path) =>
-      path === '.vite/manifest.json'
+      path === MANIFEST_PATH
         ? JSON.stringify({ 'site/index.html': { file: 'assets/site.js' } })
         : '<html><head><title>x</title></head></html>',
     fetchBlob: async () => new Blob(['js']),

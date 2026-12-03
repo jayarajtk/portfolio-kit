@@ -10,7 +10,9 @@ export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
   build: {
-    manifest: true,
+    // Read by the editor's "Download my site" (MANIFEST_PATH). Not under .vite/: some static
+    // hosts and the GitHub Pages upload action skip hidden folders.
+    manifest: 'build-manifest.json',
     // three.js (~860 kB) is only ever loaded lazily behind the hero text, so its size does not
     // block first paint; raise the limit so the warning flags genuinely unexpected large chunks.
     chunkSizeWarningLimit: 900,
