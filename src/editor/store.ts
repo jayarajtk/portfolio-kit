@@ -166,7 +166,9 @@ export function createEditorStore() {
           contentIsSample: state.contentIsSample,
         }),
         merge: (persisted, current) => {
-          const stored = (persisted ?? {}) as Stored;
+          // zustand calls merge even when nothing was saved yet (a first visit).
+          if (persisted === undefined || persisted === null) return current;
+          const stored = persisted as Stored;
           if (stored.unreadable || !stored.content) return { ...current, restoreFailed: true };
           return {
             ...current,

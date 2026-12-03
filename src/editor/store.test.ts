@@ -13,6 +13,12 @@ describe('editor store', () => {
     expect(store.getState().content).toEqual(getTemplate('developer').starterContent);
   });
 
+  it('does not report a restore failure on a first visit with nothing saved', () => {
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+    expect(createEditorStore().getState().restoreFailed).toBe(false);
+    expect(localStorage.getItem(BACKUP_KEY)).toBeNull();
+  });
+
   it('switchTemplate on untouched sample content loads the chosen template sample', () => {
     const store = createEditorStore();
     store.getState().switchTemplate('healthcare');

@@ -17,6 +17,8 @@ async function unzipTo(zipPath: string, dir: string): Promise<void> {
 
 test('edit, download, and serve the exported site', async ({ page, browser }) => {
   await page.goto('/');
+  // A first visit has nothing saved, so no warning should appear.
+  await expect(page.getByRole('alert')).toHaveCount(0);
   await page.getByText('Healthcare', { exact: true }).click();
   await page.getByLabel('Full name').fill('Test Person E2E');
 
