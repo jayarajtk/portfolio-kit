@@ -20,7 +20,7 @@ const SECTION_TYPE_LABELS: Record<SectionType, string> = {
 
 export function SectionList() {
   const sections = useEditorStore((s) => s.content.sections);
-  const { updateSection, moveSection, toggleSection, removeSection, addSection } =
+  const { updateSection, patchSection, moveSection, toggleSection, removeSection, addSection } =
     useEditorStore.getState();
   const [openId, setOpenId] = useState<string | null>(null);
   const [newType, setNewType] = useState<SectionType>('text');
@@ -103,6 +103,7 @@ export function SectionList() {
                   <SectionEditor
                     section={section}
                     onChange={(next) => updateSection(section.id, next)}
+                    onPatch={(fn) => patchSection(section.id, fn)}
                   />
                 </div>
               )}

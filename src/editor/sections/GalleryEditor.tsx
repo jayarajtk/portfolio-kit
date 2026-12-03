@@ -18,7 +18,7 @@ function Thumb({ assetRef }: { assetRef: string }) {
   );
 }
 
-export function GalleryEditor({ section, onChange }: SectionEditorProps<'gallery'>) {
+export function GalleryEditor({ section, onChange, onPatch }: SectionEditorProps<'gallery'>) {
   const inputId = useId();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -40,7 +40,7 @@ export function GalleryEditor({ section, onChange }: SectionEditorProps<'gallery
         );
       }
     }
-    setItems([...items, ...added]);
+    onPatch((latest) => ({ ...latest, items: [...latest.items, ...added] }));
     setBusy(false);
   }
 

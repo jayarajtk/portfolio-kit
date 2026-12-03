@@ -30,6 +30,8 @@ export interface EditorState {
   loadSample(id: TemplateId): void;
   addSection(type: SectionType): void;
   updateSection(id: string, section: Section): void;
+  /** Applies `fn` to the latest version of a section; used when an async result (an upload) lands. */
+  patchSection(id: string, fn: (section: Section) => Section): void;
   moveSection(id: string, dir: -1 | 1): void;
   toggleSection(id: string): void;
   removeSection(id: string): void;
@@ -121,6 +123,8 @@ export function createEditorStore() {
           addSection: (type) => editSections((sections) => [...sections, createEmptySection(type)]),
           updateSection: (id, section) =>
             editSections((sections) => sections.map((s) => (s.id === id ? section : s))),
+          patchSection: (id, fn) =>
+            editSections((sections) => sections.map((s) => (s.id === id ? fn(s) : s))),
           moveSection: (id, dir) =>
             editSections((sections) => {
               const from = sections.findIndex((s) => s.id === id);

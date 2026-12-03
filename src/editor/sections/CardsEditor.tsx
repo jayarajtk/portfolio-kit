@@ -8,7 +8,7 @@ import type { SectionEditorProps } from './types';
 
 const emptyItem = (): CardItem => ({ title: '', subtitle: '', description: '', url: '' });
 
-export function CardsEditor({ section, onChange }: SectionEditorProps<'cards'>) {
+export function CardsEditor({ section, onChange, onPatch }: SectionEditorProps<'cards'>) {
   return (
     <ItemList
       items={section.items}
@@ -16,7 +16,7 @@ export function CardsEditor({ section, onChange }: SectionEditorProps<'cards'>) 
       maxItems={50}
       createItem={emptyItem}
       onChange={(items) => onChange({ ...section, items })}
-      renderItem={(item, update) => (
+      renderItem={(item, update, index) => (
         <>
           <TextField
             label="Title"
@@ -43,7 +43,13 @@ export function CardsEditor({ section, onChange }: SectionEditorProps<'cards'>) 
             label="Image (optional)"
             kind="image"
             value={item.image}
-            onChange={(image) => update({ ...item, image })}
+            onChange={(image) =>
+              // Upload results arrive later: patch the latest card so edits made meanwhile survive.
+              onPatch((latest) => ({
+                ...latest,
+                items: latest.items.map((it, i) => (i === index ? { ...it, image } : it)),
+              }))
+            }
           />
         </>
       )}
