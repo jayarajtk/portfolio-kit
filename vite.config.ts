@@ -11,6 +11,9 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     manifest: true,
+    // three.js (~860 kB) is only ever loaded lazily behind the hero text, so its size does not
+    // block first paint; raise the limit so the warning flags genuinely unexpected large chunks.
+    chunkSizeWarningLimit: 900,
     rollupOptions: {
       input: {
         editor: resolve(import.meta.dirname, 'index.html'),

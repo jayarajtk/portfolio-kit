@@ -7,6 +7,7 @@ import {
   usePreviewContent,
   type AssetResolver,
 } from './contentSource';
+import { Hero3D } from './hero3d/Hero3D';
 import { Site } from './Site';
 
 function useDocumentTitle(content: Content | undefined) {
@@ -17,7 +18,13 @@ function useDocumentTitle(content: Content | undefined) {
 
 function SiteRoot({ content, resolveAsset }: { content: Content; resolveAsset: AssetResolver }) {
   useDocumentTitle(content);
-  return <Site content={content} resolveAsset={resolveAsset} />;
+  return (
+    <Site
+      content={content}
+      resolveAsset={resolveAsset}
+      heroSlot={<Hero3D templateId={content.template} theme={content.theme} />}
+    />
+  );
 }
 
 export function PreviewApp() {
