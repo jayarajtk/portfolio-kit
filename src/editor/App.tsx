@@ -90,7 +90,9 @@ export function App({
       <div className="flex min-h-0 flex-1">
         <aside
           aria-label="Editor"
-          className={`w-full overflow-y-auto border-r border-stone-200 bg-stone-50 lg:block lg:w-[420px] lg:shrink-0 ${
+          // `relative` keeps visually hidden (absolutely positioned) inputs inside this scroll
+          // area; without it they stretch the page and leave white space below the editor.
+          className={`relative w-full overflow-y-auto border-r border-stone-200 bg-stone-50 lg:block lg:w-[420px] lg:shrink-0 ${
             mobileView === 'edit' ? 'block' : 'hidden'
           }`}
         >
