@@ -1,5 +1,18 @@
-import type { Profile, Section } from '../../content/schema';
+import type { CardItem, Profile, Section, TimelineItem } from '../../content/schema';
 import { isLinkable } from '../text';
+
+const filled = (value: string) => value.trim() !== '';
+
+/** Entries added in the editor but never filled in are not published. */
+export function isFilledTimelineItem(item: TimelineItem): boolean {
+  return [item.title, item.subtitle, item.period, ...item.details].some(filled);
+}
+
+export function isFilledCard(item: CardItem): boolean {
+  return (
+    [item.title, item.subtitle, item.description, item.url].some(filled) || Boolean(item.image)
+  );
+}
 
 /** A section is rendered only when it is visible and has something to show. */
 export function isSectionRenderable(section: Section, profile: Profile): boolean {
@@ -19,7 +32,8 @@ export function isSectionRenderable(section: Section, profile: Profile): boolean
     case 'gallery':
       return section.items.length > 0;
     case 'timeline':
+      return section.items.some(isFilledTimelineItem);
     case 'cards':
-      return section.items.length > 0;
+      return section.items.some(isFilledCard);
   }
 }

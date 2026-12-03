@@ -22,6 +22,8 @@ export interface EditorState {
   /** Editor-only: once the person picks their own colours, template switches keep them. */
   themeCustomized: boolean;
   lastSavedAt: number | null;
+  /** True until the person edits anything: template picks then show that template's sample. */
+  contentIsSample: boolean;
   /** True when saved work existed but could not be read; a copy is kept under BACKUP_KEY. */
   restoreFailed: boolean;
   setProfile(patch: Partial<Profile>): void;
@@ -38,7 +40,10 @@ export interface EditorState {
   replaceContent(content: Content): void;
 }
 
-type Persisted = Pick<EditorState, 'content' | 'themeCustomized' | 'lastSavedAt'>;
+type Persisted = Pick<
+  EditorState,
+  'content' | 'themeCustomized' | 'lastSavedAt' | 'contentIsSample'
+>;
 type Stored = Partial<Persisted> & { unreadable?: true };
 
 /**
@@ -88,7 +93,7 @@ export function createEditorStore() {
             console.warn('Ignored an edit that would make the portfolio content invalid.');
             return;
           }
-          set({ ...next, lastSavedAt: Date.now() });
+          set({ contentIsSample: false, ...next, lastSavedAt: Date.now() });
         };
         const editSections = (fn: (sections: Section[]) => Section[]) =>
           edit((s) => ({ content: { ...s.content, sections: fn(s.content.sections) } }));
@@ -97,6 +102,7 @@ export function createEditorStore() {
           content: initialContent(),
           themeCustomized: false,
           lastSavedAt: null,
+          contentIsSample: true,
           restoreFailed: false,
           setProfile: (patch) =>
             edit((s) => ({
@@ -108,17 +114,26 @@ export function createEditorStore() {
               themeCustomized: true,
             })),
           switchTemplate: (id) =>
-            edit((s) => ({
-              content: {
-                ...s.content,
-                template: id,
-                theme: s.themeCustomized ? s.content.theme : getTemplate(id).defaultTheme,
-              },
-            })),
+            edit((s) =>
+              s.contentIsSample
+                ? {
+                    content: structuredClone(getTemplate(id).starterContent),
+                    themeCustomized: false,
+                    contentIsSample: true,
+                  }
+                : {
+                    content: {
+                      ...s.content,
+                      template: id,
+                      theme: s.themeCustomized ? s.content.theme : getTemplate(id).defaultTheme,
+                    },
+                  },
+            ),
           loadSample: (id) =>
             edit(() => ({
               content: structuredClone(getTemplate(id).starterContent),
               themeCustomized: false,
+              contentIsSample: true,
             })),
           addSection: (type) => editSections((sections) => [...sections, createEmptySection(type)]),
           updateSection: (id, section) =>
@@ -148,6 +163,7 @@ export function createEditorStore() {
           content: state.content,
           themeCustomized: state.themeCustomized,
           lastSavedAt: state.lastSavedAt,
+          contentIsSample: state.contentIsSample,
         }),
         merge: (persisted, current) => {
           const stored = (persisted ?? {}) as Stored;
@@ -157,6 +173,7 @@ export function createEditorStore() {
             content: stored.content,
             themeCustomized: stored.themeCustomized === true,
             lastSavedAt: typeof stored.lastSavedAt === 'number' ? stored.lastSavedAt : null,
+            contentIsSample: stored.contentIsSample === true,
           };
         },
       },

@@ -1,9 +1,10 @@
 import type { SectionProps } from './types';
+import { isFilledTimelineItem } from './visibility';
 
 export function TimelineSection({ section }: SectionProps<'timeline'>) {
   return (
     <ol className="relative space-y-10 border-l-2 border-[var(--border)] pl-6">
-      {section.items.map((item, index) => (
+      {section.items.filter(isFilledTimelineItem).map((item, index) => (
         <li key={index} className="relative">
           <span
             aria-hidden="true"

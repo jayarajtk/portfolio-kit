@@ -2,11 +2,12 @@ import { ArrowUpRight } from 'lucide-react';
 import { isExternal, isLinkable } from '../text';
 import { Paragraphs } from '../Paragraphs';
 import type { SectionProps } from './types';
+import { isFilledCard } from './visibility';
 
 export function CardsSection({ section, layout, resolveAsset }: SectionProps<'cards'>) {
   return (
     <div className="grid gap-6 sm:grid-cols-2">
-      {section.items.map((item, index) => {
+      {section.items.filter(isFilledCard).map((item, index) => {
         const image = resolveAsset(item.image);
         return (
           <article key={index} className={`flex flex-col overflow-hidden ${layout.cardClass}`}>

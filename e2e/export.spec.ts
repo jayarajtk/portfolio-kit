@@ -44,8 +44,10 @@ test('edit, download, and serve the exported site', async ({ page, browser }) =>
     await expect(visitor.getByRole('heading', { level: 1, name: 'Test Person E2E' })).toBeVisible();
     await expect(visitor).toHaveTitle(/Test Person E2E/);
     await expect(visitor.locator('canvas, [data-testid="hero-fallback"]').first()).toBeAttached();
-    // Switching template keeps the person's content, so the sample's sections carry over.
-    await expect(visitor.getByRole('heading', { level: 2, name: 'Experience' })).toBeVisible();
+    // On a fresh editor, picking a template loads that template's sample sections.
+    await expect(
+      visitor.getByRole('heading', { level: 2, name: 'Clinical Experience', exact: true }),
+    ).toBeVisible();
     expect(errors).toEqual([]);
   } finally {
     await visitor.close();

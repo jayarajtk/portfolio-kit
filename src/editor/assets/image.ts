@@ -6,8 +6,9 @@ function canvasToBlob(canvas: HTMLCanvasElement, type: string): Promise<Blob | n
 }
 
 /**
- * Shrinks an image so its longest edge is at most `maxEdge` pixels, re-encoding as WebP
- * (JPEG where WebP encoding is unsupported). Images already within bounds are kept as-is.
+ * Shrinks an image so its longest edge is at most `maxEdge` pixels and re-encodes it as WebP
+ * (JPEG where WebP encoding is unsupported). Re-encoding every photo also strips camera metadata
+ * such as GPS location before it can be published. Small GIFs are kept so animation survives.
  */
 export async function downscaleImage(file: Blob, maxEdge = MAX_IMAGE_EDGE): Promise<Blob> {
   let bitmap: ImageBitmap;
@@ -17,8 +18,8 @@ export async function downscaleImage(file: Blob, maxEdge = MAX_IMAGE_EDGE): Prom
     throw new UploadError('unsupported', 'This image could not be read.', { cause: error });
   }
   try {
-    const scale = maxEdge / Math.max(bitmap.width, bitmap.height);
-    if (scale >= 1) return file;
+    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && file.type === 'image/gif') return file;
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(bitmap.width * scale);
     canvas.height = Math.round(bitmap.height * scale);

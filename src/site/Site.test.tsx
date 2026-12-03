@@ -93,4 +93,31 @@ describe('Site', () => {
       'mailto:alex@example.com',
     );
   });
+
+  it('skips blank timeline entries and cards that were added but never filled in', () => {
+    const content = fullContentFixture();
+    content.sections = [
+      {
+        id: 't',
+        type: 'timeline',
+        title: 'Blank Timeline',
+        visible: true,
+        items: [{ title: ' ', subtitle: '', period: '', details: [''] }],
+      },
+      {
+        id: 'c',
+        type: 'cards',
+        title: 'Projects',
+        visible: true,
+        items: [
+          { title: '', subtitle: '', description: '', url: '' },
+          { title: 'Real card', subtitle: '', description: '', url: '' },
+        ],
+      },
+    ];
+    const { container } = renderSite(content);
+    expect(screen.queryByRole('heading', { level: 2, name: 'Blank Timeline' })).toBeNull();
+    expect(container.querySelectorAll('article')).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 3, name: 'Real card' })).toBeInTheDocument();
+  });
 });

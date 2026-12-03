@@ -13,6 +13,14 @@ describe('editor store', () => {
     expect(store.getState().content).toEqual(getTemplate('developer').starterContent);
   });
 
+  it('switchTemplate on untouched sample content loads the chosen template sample', () => {
+    const store = createEditorStore();
+    store.getState().switchTemplate('healthcare');
+    expect(store.getState().content).toEqual(getTemplate('healthcare').starterContent);
+    store.getState().switchTemplate('creative');
+    expect(store.getState().content).toEqual(getTemplate('creative').starterContent);
+  });
+
   it('switchTemplate keeps content and applies the default theme when not customized', () => {
     const store = createEditorStore();
     store.getState().setProfile({ name: 'Kim Lee' });

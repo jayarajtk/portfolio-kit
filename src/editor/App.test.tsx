@@ -18,11 +18,21 @@ describe('App', () => {
     expect(useEditorStore.getState().content.profile.name).toBe('Kim Lee');
   });
 
-  it('choosing a template switches it and keeps the name', async () => {
+  it('choosing a template on a fresh editor shows that template sample', async () => {
     render(<App />);
     await userEvent.click(screen.getByRole('radio', { name: /Healthcare/ }));
     expect(useEditorStore.getState().content.template).toBe('healthcare');
-    expect(useEditorStore.getState().content.profile.name).toBe('Alex Rivera');
+    expect(useEditorStore.getState().content.profile.name).toBe('Sam Okafor');
+  });
+
+  it('choosing a template after editing keeps what the person typed', async () => {
+    render(<App />);
+    const name = screen.getByLabelText('Full name');
+    await userEvent.clear(name);
+    await userEvent.type(name, 'Kim Lee');
+    await userEvent.click(screen.getByRole('radio', { name: /Healthcare/ }));
+    expect(useEditorStore.getState().content.template).toBe('healthcare');
+    expect(useEditorStore.getState().content.profile.name).toBe('Kim Lee');
   });
 
   it('warns when the accent colour has poor contrast', async () => {
