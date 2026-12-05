@@ -13,6 +13,12 @@ describe('contentSchema', () => {
     expect(contentSchema.safeParse(doc).success).toBe(false);
   });
 
+  it('rejects an unknown template id', () => {
+    expect(
+      contentSchema.safeParse({ ...fullContentFixture(), template: 'other-holograms' }).success,
+    ).toBe(false);
+  });
+
   it('rejects a malformed accent color', () => {
     const doc = fullContentFixture();
     expect(

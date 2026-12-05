@@ -20,7 +20,7 @@ describe('App', () => {
 
   it('choosing a template on a fresh editor shows that template sample', async () => {
     render(<App />);
-    await userEvent.click(screen.getByRole('radio', { name: /Healthcare/ }));
+    await userEvent.click(screen.getByRole('radio', { name: /Helix/ }));
     expect(useEditorStore.getState().content.template).toBe('healthcare');
     expect(useEditorStore.getState().content.profile.name).toBe('Sam Okafor');
   });
@@ -30,7 +30,7 @@ describe('App', () => {
     const name = screen.getByLabelText('Full name');
     await userEvent.clear(name);
     await userEvent.type(name, 'Kim Lee');
-    await userEvent.click(screen.getByRole('radio', { name: /Healthcare/ }));
+    await userEvent.click(screen.getByRole('radio', { name: /Helix/ }));
     expect(useEditorStore.getState().content.template).toBe('healthcare');
     expect(useEditorStore.getState().content.profile.name).toBe('Kim Lee');
   });

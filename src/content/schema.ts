@@ -6,6 +6,19 @@ export const TEMPLATE_IDS = [
   'healthcare',
   'creative',
   'business',
+  'developer-terminal',
+  'developer-minimal',
+  'educator-chalkboard',
+  'educator-classic',
+  'healthcare-soft',
+  'healthcare-clinical',
+  'creative-gallery',
+  'creative-neon',
+  'business-executive',
+  'business-clean',
+  'other-minimal',
+  'other-bold',
+  'other-starfield',
 ] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 

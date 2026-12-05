@@ -4,11 +4,53 @@ import { parseContent } from '../content/migrate';
 import { TEMPLATE_IDS } from '../content/schema';
 import { contrastRatio } from '../shared/color';
 import { PALETTES } from '../site/themeVars';
-import { getTemplate, TEMPLATES } from './registry';
+import { fullContentFixture } from '../content/fixtures';
+import { GROUP_LABELS, TEMPLATE_GROUPS } from './groups';
+import { getTemplate, looksInGroup, TEMPLATES } from './registry';
+import { sampleFor } from './samples';
 
 describe('template registry', () => {
-  it('template ids are unique and match TEMPLATE_IDS in order', () => {
-    expect(TEMPLATES.map((t) => t.id)).toEqual([...TEMPLATE_IDS]);
+  it('has exactly one look per template id', () => {
+    const ids = TEMPLATES.map((t) => t.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect([...ids].sort()).toEqual([...TEMPLATE_IDS].sort());
+  });
+
+  it('there are three looks in every group, existing look first', () => {
+    expect(TEMPLATE_GROUPS.map((g) => looksInGroup(g).length)).toEqual([3, 3, 3, 3, 3, 3]);
+    expect(TEMPLATE_GROUPS.slice(0, 5).map((g) => looksInGroup(g)[0]?.id)).toEqual([
+      'developer',
+      'educator',
+      'healthcare',
+      'creative',
+      'business',
+    ]);
+    expect(GROUP_LABELS.other).toBe('Other');
+  });
+
+  it.each(TEMPLATE_GROUPS)("looks in the %s group share the group's sample", (group) => {
+    for (const look of looksInGroup(group)) {
+      const { template, theme, ...rest } = look.starterContent;
+      expect(template).toBe(look.id);
+      expect(theme).toEqual(look.defaultTheme);
+      expect(rest).toEqual(sampleFor(group));
+    }
+  });
+
+  it.each([
+    ['developer', 'Wireframe'],
+    ['educator', 'Globe'],
+    ['healthcare', 'Helix'],
+    ['creative', 'Blob'],
+    ['business', 'Bars'],
+  ] as const)('old template id %s still parses and keeps its look (%s)', (id, label) => {
+    expect(parseContent({ ...fullContentFixture(), template: id }).ok).toBe(true);
+    expect(getTemplate(id).label).toBe(label);
+    expect(getTemplate(id).group).toBe(id);
+  });
+
+  it('uses a neutral fictional sample for the Other group', () => {
+    expect(sampleFor('other').profile.name).toBe('Riley Morgan');
   });
 
   it.each(TEMPLATE_IDS)('%s starterContent passes parseContent', (id) => {
