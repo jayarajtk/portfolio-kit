@@ -6,17 +6,21 @@ Build a portfolio website in your browser and publish it anywhere. No code, no a
 2. Pick a template, fill in the forms, and watch the live preview, 3D hero included.
 3. Click **Download my site** and upload the folder to any free static host.
 
-## Templates
+## Looks
 
-| Template              | Look                    | 3D hero                                                |
-| --------------------- | ----------------------- | ------------------------------------------------------ |
-| Developer             | Dark, monospace accents | Floating wireframe shapes that drift toward the cursor |
-| Educator / Academic   | Light, editorial        | Slowly turning globe of points                         |
-| Healthcare            | Clean, calm             | Rotating DNA double helix                              |
-| Creative / Designer   | Bold, image-first       | Glossy morphing blob                                   |
-| Business / Consultant | Navy, structured        | 3D bar chart rising into place                         |
+Pick a group, then one of its looks. Each look has its own colours, fonts and 3D hero, and switching looks
+keeps everything you've typed. **Other** is for anyone whose work doesn't fit the five professions.
 
-Every template uses the same six section types, so you can rename, reorder, hide or add sections freely:
+| Group                 | Looks (3D hero)                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------- |
+| Developer             | Wireframe (floating wireframe shapes) · Terminal (grid of glowing cubes) · Minimal (turning torus knot) |
+| Educator / Academic   | Globe (globe of points) · Chalkboard (orbiting rings) · Classic (molecule chain)                        |
+| Healthcare            | Helix (DNA double helix) · Soft (heartbeat line) · Clinical (molecule cluster)                          |
+| Creative / Designer   | Blob (glossy morphing blob) · Gallery (floating picture frames) · Neon (glowing rings)                  |
+| Business / Consultant | Bars (rising bar chart) · Executive (rising line graph) · Clean (isometric blocks)                      |
+| Other                 | Minimal (floating dots) · Bold (rolling wave) · Starfield (drifting stars)                              |
+
+Every look uses the same six section types, so you can rename, reorder, hide or add sections freely:
 **Text**, **Timeline**, **Tags**, **Cards**, **Gallery** and **Contact**.
 
 The 3D scene is decorative. Visitors who prefer reduced motion, or whose browser has no WebGL, see a static
@@ -84,16 +88,20 @@ preview`) and on the deployed site, not on the dev server.
 - `index.html` → `src/editor/`: the editor (forms, Zustand store, uploads, export and import).
 - `site/index.html` → `src/site/`: the portfolio renderer. The editor shows it in a preview iframe, and the
   export ships it with your content inlined as JSON.
-- `src/templates/<id>/`: one folder per template, holding its starter content, layout classes and 3D `Scene.tsx`.
+- `src/templates/`: looks (`looks/`), their groups and shared samples (`groups.ts`, `samples/`), and reusable 3D
+  scenes (`scenes/`). The five original looks live in `developer/`, `educator/`, `healthcare/`, `creative/` and
+  `business/`.
 - `src/content/`: the schema, migrations and asset references shared by both.
 
-### Adding a template
+### Adding a look
 
-1. Add the id to `TEMPLATE_IDS` in `src/content/schema.ts`.
-2. Create `src/templates/<id>/template.ts` (a `TemplateDefinition`) and `Scene.tsx` (a react-three-fiber scene
-   taking `SceneProps`).
-3. Register it in `src/templates/registry.ts`. The registry tests check that its sample content is valid
-   and its colours are readable.
+1. Add the id (for example `creative-paper`) to `TEMPLATE_IDS` in `src/content/schema.ts`.
+2. Create `src/templates/looks/<id>.ts` with `defineLook({ id, group, label, description, defaultTheme, layout,
+palette?, loadScene })`. Looks in a group share the group's sample from `src/templates/samples/`.
+3. Create `src/templates/looks/<id>.scene.tsx`. It can reuse a component from `src/templates/scenes/` with its
+   own settings.
+4. Register it in `src/templates/registry.ts`. The registry tests check its sample, its colours' readability
+   and that its scene loads.
 
 ### Deploying the editor
 

@@ -19,7 +19,8 @@ test('edit, download, and serve the exported site', async ({ page, browser }) =>
   await page.goto('/');
   // A first visit has nothing saved, so no warning should appear.
   await expect(page.getByRole('alert')).toHaveCount(0);
-  await page.getByText('Healthcare', { exact: true }).click();
+  await page.getByRole('tab', { name: 'Other' }).click();
+  await page.getByText('Starfield', { exact: true }).click();
   await page.getByLabel('Full name').fill('Test Person E2E');
 
   const downloadEvent = page.waitForEvent('download');
@@ -46,9 +47,9 @@ test('edit, download, and serve the exported site', async ({ page, browser }) =>
     await expect(visitor.getByRole('heading', { level: 1, name: 'Test Person E2E' })).toBeVisible();
     await expect(visitor).toHaveTitle(/Test Person E2E/);
     await expect(visitor.locator('canvas, [data-testid="hero-fallback"]').first()).toBeAttached();
-    // On a fresh editor, picking a template loads that template's sample sections.
+    // On a fresh editor, picking a look in another group loads that group's sample (Other's).
     await expect(
-      visitor.getByRole('heading', { level: 2, name: 'Clinical Experience', exact: true }),
+      visitor.getByRole('heading', { level: 2, name: 'Experience', exact: true }),
     ).toBeVisible();
     expect(errors).toEqual([]);
   } finally {
