@@ -120,4 +120,15 @@ describe('Site', () => {
     expect(container.querySelectorAll('article')).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 3, name: 'Real card' })).toBeInTheDocument();
   });
+
+  it('styles the contact email like the other contact links so it stays readable', () => {
+    const content = fullContentFixture();
+    content.sections = [{ id: 'c', type: 'contact', title: 'Contact', visible: true, body: '' }];
+    renderSite(content);
+    const section = screen.getByRole('heading', { level: 2, name: 'Contact' }).closest('section');
+    if (!section) throw new Error('section missing');
+    const email = within(section).getByRole('link', { name: /alex@example.com/ });
+    const github = within(section).getByRole('link', { name: 'GitHub' });
+    expect(email.className).toBe(github.className);
+  });
 });

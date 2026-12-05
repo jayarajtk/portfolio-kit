@@ -15,10 +15,7 @@ export function ContactSection({ section, profile }: SectionProps<'contact'>) {
       </div>
       <div className="flex flex-wrap gap-3">
         {profile.email.trim() && (
-          <a
-            href={`mailto:${profile.email.trim()}`}
-            className={`${linkClass} bg-[var(--accent)] text-[var(--accent-fg)]`}
-          >
+          <a href={`mailto:${profile.email.trim()}`} className={linkClass}>
             <Mail aria-hidden="true" className="h-4 w-4" />
             {profile.email.trim()}
           </a>
