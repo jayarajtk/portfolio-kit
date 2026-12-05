@@ -1,6 +1,6 @@
 import { AlertTriangle } from 'lucide-react';
 import { useId, useState } from 'react';
-import { PALETTES } from '../../site/themeVars';
+import { paletteFor } from '../../site/themeVars';
 import { meetsAA } from '../contrast';
 import { TextField } from '../fields/TextField';
 import { useEditorStore } from '../store';
@@ -9,9 +9,10 @@ import { Panel } from './Panel';
 
 export function ThemePanel() {
   const theme = useEditorStore((s) => s.content.theme);
+  const templateId = useEditorStore((s) => s.content.template);
   const { setTheme } = useEditorStore.getState();
   const colorId = useId();
-  const readable = meetsAA(theme.accent, PALETTES[theme.mode].bg);
+  const readable = meetsAA(theme.accent, paletteFor(templateId, theme.mode).bg);
   // Half-typed codes like "#12" are kept locally and only saved once they are complete.
   const [draft, setDraft] = useState<string | null>(null);
 

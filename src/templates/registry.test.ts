@@ -3,7 +3,7 @@ import { collectAssetIds } from '../content/assetRef';
 import { parseContent } from '../content/migrate';
 import { TEMPLATE_IDS } from '../content/schema';
 import { contrastRatio } from '../shared/color';
-import { PALETTES } from '../site/themeVars';
+import { paletteFor } from '../site/themeVars';
 import { fullContentFixture } from '../content/fixtures';
 import { GROUP_LABELS, TEMPLATE_GROUPS } from './groups';
 import { getTemplate, looksInGroup, TEMPLATES } from './registry';
@@ -79,6 +79,12 @@ describe('template registry', () => {
 
   it.each(TEMPLATE_IDS)('%s default accent is readable on its background (WCAG AA)', (id) => {
     const { accent, mode } = getTemplate(id).defaultTheme;
-    expect(contrastRatio(accent, PALETTES[mode].bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(accent, paletteFor(id, mode).bg)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(TEMPLATE_IDS)('%s body and muted text are readable on its background', (id) => {
+    const palette = paletteFor(id, getTemplate(id).defaultTheme.mode);
+    expect(contrastRatio(palette.fg, palette.bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(palette.muted, palette.bg)).toBeGreaterThanOrEqual(4.5);
   });
 });

@@ -11,7 +11,7 @@ import { TagsSection } from './sections/TagsSection';
 import { TextSection } from './sections/TextSection';
 import { TimelineSection } from './sections/TimelineSection';
 import { isSectionRenderable } from './sections/visibility';
-import { themeToCssVars } from './themeVars';
+import { paletteFor, themeToCssVars } from './themeVars';
 
 interface SiteProps {
   content: Content;
@@ -53,7 +53,7 @@ export function Site({ content, resolveAsset, heroSlot }: SiteProps) {
 
   return (
     <div
-      style={themeToCssVars(content.theme)}
+      style={themeToCssVars(content.theme, paletteFor(content.template, content.theme.mode))}
       className={`min-h-screen bg-[var(--bg)] text-[var(--fg)] antialiased ${layout.fontClass}`}
     >
       <a

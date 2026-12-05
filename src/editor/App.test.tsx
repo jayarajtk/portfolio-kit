@@ -70,6 +70,15 @@ describe('App', () => {
     expect(screen.getByLabelText('Full name')).toHaveAttribute('maxLength', '200');
   });
 
+  it("the readability warning uses the look's own background", async () => {
+    render(<App />);
+    useEditorStore.getState().switchTemplate('educator-chalkboard');
+    useEditorStore.getState().setTheme({ accent: '#fde68a', mode: 'dark' });
+    expect(screen.queryByText(/hard to read/i)).toBeNull();
+    useEditorStore.getState().setTheme({ accent: '#1f3a2e' });
+    expect(await screen.findByText(/hard to read/i)).toBeInTheDocument();
+  });
+
   it('shows an error for a link without an allowed scheme', async () => {
     render(<App />);
     const url = screen.getAllByLabelText('Link URL')[0];
