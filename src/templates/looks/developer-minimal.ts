@@ -15,5 +15,5 @@ export const developerMinimal = defineLook({
     cardClass: 'rounded-xl border border-[var(--border)] bg-[var(--surface)]',
     heroAlign: 'left',
   },
-  loadScene: () => import('../scenes/placeholder'),
+  loadScene: () => import('./developer-minimal.scene'),
 });

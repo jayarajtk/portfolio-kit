@@ -22,5 +22,5 @@ export const creativeNeon = defineLook({
       border: '#3b0f4a',
     },
   },
-  loadScene: () => import('../scenes/placeholder'),
+  loadScene: () => import('./creative-neon.scene'),
 });

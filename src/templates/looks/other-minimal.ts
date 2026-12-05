@@ -15,5 +15,5 @@ export const otherMinimal = defineLook({
     cardClass: 'rounded-lg border border-[var(--border)] bg-[var(--surface)]',
     heroAlign: 'left',
   },
-  loadScene: () => import('../scenes/placeholder'),
+  loadScene: () => import('./other-minimal.scene'),
 });

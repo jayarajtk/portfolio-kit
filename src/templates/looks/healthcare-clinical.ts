@@ -20,5 +20,5 @@ export const healthcareClinical = defineLook({
       bg: '#f8fafc',
     },
   },
-  loadScene: () => import('../scenes/placeholder'),
+  loadScene: () => import('./healthcare-clinical.scene'),
 });

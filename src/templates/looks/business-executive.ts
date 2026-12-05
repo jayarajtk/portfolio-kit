@@ -22,5 +22,5 @@ export const businessExecutive = defineLook({
       border: '#1e2f5c',
     },
   },
-  loadScene: () => import('../scenes/placeholder'),
+  loadScene: () => import('./business-executive.scene'),
 });

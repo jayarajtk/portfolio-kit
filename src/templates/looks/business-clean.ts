@@ -15,5 +15,5 @@ export const businessClean = defineLook({
     cardClass: 'rounded-lg border border-[var(--border)] bg-[var(--surface)]',
     heroAlign: 'left',
   },
-  loadScene: () => import('../scenes/placeholder'),
+  loadScene: () => import('./business-clean.scene'),
 });

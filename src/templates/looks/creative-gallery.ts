@@ -21,5 +21,5 @@ export const creativeGallery = defineLook({
       surface: '#f5f5f4',
     },
   },
-  loadScene: () => import('../scenes/placeholder'),
+  loadScene: () => import('./creative-gallery.scene'),
 });

@@ -24,5 +24,5 @@ export const educatorChalkboard = defineLook({
       border: '#3b5f4f',
     },
   },
-  loadScene: () => import('../scenes/placeholder'),
+  loadScene: () => import('./educator-chalkboard.scene'),
 });

@@ -24,5 +24,5 @@ export const developerTerminal = defineLook({
       border: '#14532d',
     },
   },
-  loadScene: () => import('../scenes/placeholder'),
+  loadScene: () => import('./developer-terminal.scene'),
 });

@@ -21,5 +21,5 @@ export const healthcareSoft = defineLook({
       surface: '#ffffff',
     },
   },
-  loadScene: () => import('../scenes/placeholder'),
+  loadScene: () => import('./healthcare-soft.scene'),
 });

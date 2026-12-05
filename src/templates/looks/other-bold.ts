@@ -22,5 +22,5 @@ export const otherBold = defineLook({
       border: '#3b1d63',
     },
   },
-  loadScene: () => import('../scenes/placeholder'),
+  loadScene: () => import('./other-bold.scene'),
 });

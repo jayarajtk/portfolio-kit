@@ -21,5 +21,5 @@ export const otherStarfield = defineLook({
       surface: '#0b0d18',
     },
   },
-  loadScene: () => import('../scenes/placeholder'),
+  loadScene: () => import('./other-starfield.scene'),
 });

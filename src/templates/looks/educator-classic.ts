@@ -20,5 +20,5 @@ export const educatorClassic = defineLook({
       bg: '#fbf8f1',
     },
   },
-  loadScene: () => import('../scenes/placeholder'),
+  loadScene: () => import('./educator-classic.scene'),
 });
