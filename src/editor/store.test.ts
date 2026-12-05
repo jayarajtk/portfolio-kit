@@ -44,6 +44,17 @@ describe('editor store', () => {
     expect(store.getState().content.theme.accent).toBe('#123456');
   });
 
+  it("picking a look applies the look's light/dark mode and keeps a customised accent", () => {
+    const store = createEditorStore();
+    store.getState().setProfile({ name: 'Kim Lee' });
+    store.getState().setTheme({ accent: '#123456' });
+    store.getState().switchTemplate('educator-classic');
+    expect(store.getState().content.theme).toEqual({ accent: '#123456', mode: 'light' });
+    store.getState().switchTemplate('educator-chalkboard');
+    expect(store.getState().content.theme).toEqual({ accent: '#123456', mode: 'dark' });
+    expect(store.getState().content.profile.name).toBe('Kim Lee');
+  });
+
   it('loadSample replaces content and resets themeCustomized', () => {
     const store = createEditorStore();
     store.getState().setTheme({ accent: '#123456' });

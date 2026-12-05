@@ -125,7 +125,14 @@ export function createEditorStore() {
                     content: {
                       ...s.content,
                       template: id,
-                      theme: s.themeCustomized ? s.content.theme : getTemplate(id).defaultTheme,
+                      // A look always arrives in its own light/dark mode, so its palette shows as
+                      // designed; a colour the person picked themselves is kept.
+                      theme: {
+                        mode: getTemplate(id).defaultTheme.mode,
+                        accent: s.themeCustomized
+                          ? s.content.theme.accent
+                          : getTemplate(id).defaultTheme.accent,
+                      },
                     },
                   },
             ),
